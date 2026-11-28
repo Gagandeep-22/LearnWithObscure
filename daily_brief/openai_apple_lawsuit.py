@@ -80,7 +80,7 @@ class ZenoOpenAIApple(ZenoDailyBrief):
         return text(label, size=35, width=2.3, height=.7).move_to(at(x, y))
 
     def opening(self, segment):
-        title = headline("AI TECH\\nSHOWDOWN!", y=5.05, size=89,
+        title = headline("AI TECH\nSHOWDOWN!", y=5.05, size=89,
                          height=2.0, color=PURPLE)
         apple = self.brand_mark("apple", "APPLE", 1.68, 2.25)
         openai = self.brand_mark("openai", "OPENAI", -1.68, 2.25)
