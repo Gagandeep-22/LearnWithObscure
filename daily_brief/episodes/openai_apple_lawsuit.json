@@ -1,0 +1,49 @@
+{
+  "date": "29 NOV 2026",
+  "id": "2026-11-29-openai-apple-lawsuit",
+  "source": "https://www.reuters.com/technology/openai-countersues-apple-stealing-trade-secrets-ft-reports-2026-11-27/",
+  "segments": [
+    {
+      "visual": "hook",
+      "title": "OPENAI VS APPLE?!",
+      "caption": "A new twist in the AI hardware battle.",
+      "speech": "Wait, what? OpenAI and Apple are fighting over AI secrets? Welcome back to Zeno's Brief!",
+      "seconds": 7
+    },
+    {
+      "visual": "counter",
+      "title": "OPENAI COUNTERSUED APPLE",
+      "caption": "Filed November 27, 2026.",
+      "speech": "On November twenty-seventh, OpenAI countersued Apple over a dispute involving upcoming artificial intelligence devices.",
+      "seconds": 7
+    },
+    {
+      "visual": "claims",
+      "title": "TRADE SECRET CLAIMS",
+      "caption": "OpenAI alleges theft of confidential information.",
+      "speech": "OpenAI alleges Apple obtained confidential information about its unreleased AI hardware, and pressured shared suppliers.",
+      "seconds": 8
+    },
+    {
+      "visual": "reverse",
+      "title": "APPLE SUED FIRST",
+      "caption": "Apple's earlier lawsuit came in July.",
+      "speech": "But here's the twist. Apple had already sued OpenAI, accusing it and former Apple employees of misusing Apple's trade secrets.",
+      "seconds": 9
+    },
+    {
+      "visual": "dispute",
+      "title": "BOTH SIDES DISAGREE",
+      "caption": "These remain contested legal allegations.",
+      "speech": "Apple rejects OpenAI's allegations. The dispute is ongoing, and neither side's claims should be treated as proven.",
+      "seconds": 8
+    },
+    {
+      "visual": "outro",
+      "title": "WHAT HAPPENS NEXT?",
+      "caption": "Subscribe to Learn With Obscure.",
+      "speech": "Could this reshape the race for AI devices? I'm Zeno Sensei. Stay curious, Code Crew!",
+      "seconds": 7
+    }
+  ]
+}
