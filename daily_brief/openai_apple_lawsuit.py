@@ -15,6 +15,7 @@ All allegations are disputed; this animation makes no finding of wrongdoing.
 import os
 import sys
 from pathlib import Path
+from urllib.request import urlretrieve
 
 from manim import *
 
@@ -52,15 +53,47 @@ class ZenoOpenAIApple(ZenoDailyBrief):
             shots[segment["visual"]](segment)
             self.finish_beat()
 
+    @staticmethod
+    def brand_mark(slug, label, x, y):
+        """Load a cached SVG logo, using a text label if offline."""
+        icon_dir = ROOT / "assets" / "brand_icons"
+        icon = icon_dir / f"{slug}.svg"
+        if not icon.is_file():
+            try:
+                icon_dir.mkdir(parents=True, exist_ok=True)
+                urlretrieve(
+                    f"https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/{slug}.svg",
+                    icon,
+                )
+            except (OSError, ValueError):
+                icon.unlink(missing_ok=True)
+        if icon.is_file():
+            try:
+                mark = SVGMobject(str(icon), fill_color=DARK, stroke_width=0)
+                mark.set_fill(DARK, opacity=1)
+                mark.scale_to_fit_height(1.2)
+                if mark.width > 1.65:
+                    mark.scale_to_fit_width(1.65)
+                return mark.move_to(at(x, y))
+            except (OSError, ValueError):
+                pass
+        return text(label, size=35, width=2.3, height=.7).move_to(at(x, y))
+
     def opening(self, segment):
-        title = headline("OPENAI\nVS\nAPPLE?!", y=4.35, size=108,
-                         height=3.2, color=PURPLE)
-        mascot = sprite(4.15, 0, -0.6)
-        rays = burst(mascot.get_center(), 2.45)
+        title = headline("AI TECH\\nSHOWDOWN!", y=5.05, size=89,
+                         height=2.0, color=PURPLE)
+        apple = self.brand_mark("apple", "APPLE", 1.68, 2.25)
+        openai = self.brand_mark("openai", "OPENAI", -1.68, 2.25)
+        versus = text("VS", size=62, color=PINK).move_to(at(0, 2.25))
+        mascot = sprite(3.65, 0, -1.05)
+        rays = burst(mascot.get_center(), 2.0)
         tag = pill("AI SECRETS?", color=PINK, ink=DARK).move_to(at(0, -3.45))
-        self.phase(.34, GrowFromCenter(title), FadeIn(mascot, shift=UP*.3))
-        self.phase(.71, LaggedStart(*[GrowFromCenter(r) for r in rays],
-                                      lag_ratio=.05), GrowFromCenter(tag))
+        self.phase(.34, GrowFromCenter(title),
+                   FadeIn(openai, scale=.8), FadeIn(apple, scale=.8),
+                   GrowFromCenter(versus))
+        self.phase(.71, FadeIn(mascot, shift=UP*.3),
+                   LaggedStart(*[GrowFromCenter(r) for r in rays],
+                               lag_ratio=.05), GrowFromCenter(tag))
         self.phase(1, FadeIn(caption(segment["caption"])),
                    mascot.animate.shift(UP*.12))
 
@@ -132,5 +165,5 @@ class ZenoOpenAIApple(ZenoDailyBrief):
                            size=41, height=.65)
         self.phase(.28, FadeIn(title), Create(halo), FadeIn(mascot, scale=.88))
         self.phase(.65, GrowFromCenter(sub), FadeIn(channel))
-        self.phase(1, Indicate(sub, color=PURPLE),
-                   FadeIn(caption(segment["caption"])))
+        # Omit the duplicate subscribe caption that overlapped channel text.
+        self.phase(1, Indicate(sub, color=PURPLE))
