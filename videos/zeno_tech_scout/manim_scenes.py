@@ -9,6 +9,7 @@ screen-recording assembly. Canonical character art is loaded unchanged.
 """
 from pathlib import Path
 from manim import *
+from manimpango import list_fonts
 
 ROOT = Path(__file__).resolve().parents[2]
 OBSCURE_ASSET = ROOT / "assets" / "characters" / "student_chibi.png"
@@ -16,6 +17,13 @@ ZENO_ASSET = ROOT / "assets" / "characters" / "robot_mentor.png"
 # Match the established Learn With Obscure palette used by AI Universe and Zeno's Brief.
 BG, DARK = "#E6D9F2", "#352044"
 PURPLE, LAVENDER, PINK, WHITE = "#7B3FA1", "#A987C5", "#FF75AC", "#FFFFFF"
+
+# Same font priority as AI Universe and Zeno\'s Brief (avoid Manim\'s default font).
+_AVAILABLE_FONTS = {name.casefold(): name for name in list_fonts()}
+FONT = next((_AVAILABLE_FONTS[name.casefold()] for name in (
+    "Poppins", "Montserrat", "Inter", "Segoe UI", "DejaVu Sans", "Arial",
+    "Liberation Sans", "Noto Sans", "Sans"
+) if name.casefold() in _AVAILABLE_FONTS), "sans-serif")
 
 
 def mascot(path, height):
@@ -27,7 +35,7 @@ def mascot(path, height):
 
 
 def label(text, color=DARK, size=30):
-    return Text(text, color=color, font_size=size, weight=BOLD)
+    return Text(text, color=color, font_size=size, font=FONT, weight=BOLD)
 
 
 class ScoutTheme(Scene):
