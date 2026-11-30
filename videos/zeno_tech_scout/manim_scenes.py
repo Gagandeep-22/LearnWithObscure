@@ -13,8 +13,9 @@ from manim import *
 ROOT = Path(__file__).resolve().parents[2]
 OBSCURE_ASSET = ROOT / "assets" / "characters" / "student_chibi.png"
 ZENO_ASSET = ROOT / "assets" / "characters" / "robot_mentor.png"
-DEEP, DARK = "#1A1032", "#25163F"
-PURPLE, LAVENDER, PINK, WHITE = "#9256DF", "#D8C0FF", "#F6A8D8", "#FFF9FF"
+# Match the established Learn With Obscure palette used by AI Universe and Zeno's Brief.
+BG, DARK = "#E6D9F2", "#352044"
+PURPLE, LAVENDER, PINK, WHITE = "#7B3FA1", "#A987C5", "#FF75AC", "#FFFFFF"
 
 
 def mascot(path, height):
@@ -25,13 +26,13 @@ def mascot(path, height):
     return img
 
 
-def label(text, color=WHITE, size=30):
+def label(text, color=DARK, size=30):
     return Text(text, color=color, font_size=size, weight=BOLD)
 
 
 class ScoutTheme(Scene):
     def setup_stage(self):
-        self.camera.background_color = DEEP
+        self.camera.background_color = BG
         for direction, thickness in ((UP, 0.11), (DOWN, 0.08)):
             bar = Rectangle(width=config.frame_width, height=thickness,
                             stroke_width=0, fill_color=PURPLE, fill_opacity=1)
@@ -48,13 +49,13 @@ class ScoutTheme(Scene):
     def speech_card(self, speaker, lines):
         is_obscure = speaker == "Obscure"
         panel = RoundedRectangle(corner_radius=0.22, width=8.0, height=2.13,
-                                 stroke_color=PINK if is_obscure else LAVENDER,
-                                 stroke_width=2.5, fill_color=DARK,
+                                 stroke_color=PINK if is_obscure else PURPLE,
+                                 stroke_width=2.5, fill_color=WHITE,
                                  fill_opacity=0.97).move_to(UP * 0.06)
         who = label("OBSCURE" if is_obscure else "ZENO SENSEI",
-                    PINK if is_obscure else LAVENDER, 22)
+                    PINK if is_obscure else PURPLE, 22)
         who.move_to(panel.get_top() + DOWN * 0.38)
-        body = VGroup(*(label(line, WHITE, 28) for line in lines))
+        body = VGroup(*(label(line, DARK, 28) for line in lines))
         body.arrange(DOWN, buff=0.13).move_to(panel.get_center() + DOWN * 0.18)
         if body.width > panel.width - 0.25:
             body.scale_to_fit_width(panel.width - 0.25)
@@ -66,8 +67,8 @@ class TechScoutIntro(ScoutTheme):
 
     def construct(self):
         self.setup_stage()
-        brand = label("LEARN WITH OBSCURE", LAVENDER, 31).to_edge(UP, buff=0.32)
-        title = label("BUILDING OUR FIRST AI NEWS SCOUT", WHITE, 31)
+        brand = label("LEARN WITH OBSCURE", PURPLE, 31).to_edge(UP, buff=0.32)
+        title = label("BUILDING OUR FIRST AI NEWS SCOUT", DARK, 31)
         title.next_to(brand, DOWN, buff=0.20)
         obscure, zeno = self.characters()
         self.add(brand, title)
@@ -105,7 +106,7 @@ class TechScoutChapter(ScoutTheme):
     def construct(self):
         import os
         self.setup_stage()
-        title = label(os.getenv("CHAPTER_TITLE", "RSS FEEDS TO AI SHORTLIST"), WHITE, 42)
+        title = label(os.getenv("CHAPTER_TITLE", "RSS FEEDS TO AI SHORTLIST"), DARK, 42)
         title.scale_to_fit_width(min(title.width, 11.7))
         line = Line(LEFT * 4.5, RIGHT * 4.5, color=PINK, stroke_width=4)
         line.next_to(title, DOWN, buff=.35)
@@ -121,27 +122,27 @@ class TechScoutOutro(ScoutTheme):
 
     def construct(self):
         self.setup_stage()
-        title = label("TO BE CONTINUED...", WHITE, 44).to_edge(UP, buff=.47)
-        sub = label("ZENO TECH SCOUT  |  PART TWO", PINK, 27)
+        title = label("TO BE CONTINUED...", DARK, 44).to_edge(UP, buff=.47)
+        sub = label("ZENO TECH SCOUT  |  PART TWO", PURPLE, 27)
         sub.next_to(title, DOWN, buff=.23)
         obscure, zeno = self.characters()
         self.play(FadeIn(title), FadeIn(sub), FadeIn(obscure),
                   FadeIn(zeno), run_time=.5)
         points = VGroup(
             label("NEXT: VERIFY SOURCES", LAVENDER, 31),
-            label("RANK STORIES & CHOOSE THE BEST", WHITE, 27),
+            label("RANK STORIES & CHOOSE THE BEST", DARK, 27),
             label("FOR ZENO'S BRIEF SHORTS", PINK, 27),
         ).arrange(DOWN, buff=.21).move_to(DOWN * .1)
         panel = RoundedRectangle(width=8.05, height=2.85, corner_radius=.2,
-                                 fill_color=DARK, fill_opacity=.97,
+                                 fill_color=WHITE, fill_opacity=.97,
                                  stroke_color=PURPLE, stroke_width=2).move_to(points)
         self.play(FadeIn(panel), LaggedStart(
             *(FadeIn(p, shift=UP * .12) for p in points), lag_ratio=.13),
             run_time=.8)
         self.wait(13)
         cta = VGroup(
-            label("LIKE  •  SHARE  •  SUBSCRIBE", WHITE, 37),
-            label("LEARN WITH OBSCURE", LAVENDER, 32),
+            label("LIKE  •  SHARE  •  SUBSCRIBE", DARK, 37),
+            label("LEARN WITH OBSCURE", PURPLE, 32),
             label("COMMENT WHAT WE SHOULD BUILD NEXT!", PINK, 22),
         ).arrange(DOWN, buff=.24).move_to(DOWN * .05)
         self.play(FadeOut(panel), FadeOut(points), FadeIn(cta), run_time=.55)
