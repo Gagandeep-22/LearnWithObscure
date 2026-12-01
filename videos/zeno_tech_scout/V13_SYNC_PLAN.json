@@ -1,0 +1,72 @@
+{
+  "version": "V13 review",
+  "base": "V12 refined",
+  "fps": 30,
+  "principle": "Use the original screen recording for visual evidence; preserve the existing dialogue audio/captions, frame rate and existing mascot art. Do not expose feeds' results before the arguments are explained.",
+  "overrides": [
+    {
+      "index": 13,
+      "video_range": [
+        62.467,
+        69.517
+      ],
+      "source_freeze_sec": 130,
+      "lesson": "At imports, explain HTTPX sends HTTP requests; feedparser parses RSS response into article entries."
+    },
+    {
+      "index": 14,
+      "video_range": [
+        69.517,
+        72.717
+      ],
+      "source_freeze_sec": 140,
+      "lesson": "Hold timeout=15 when Obscure asks if the site takes a nap."
+    },
+    {
+      "index": 15,
+      "video_range": [
+        72.717,
+        80.917
+      ],
+      "source_freeze_sec": 140,
+      "lesson": "Hold timeout=15 and response.raise_for_status() while Zeno explains failures; note that these raise errors and try/except handles them; source capture does not itself show an actual try/except block."
+    },
+    {
+      "index": 22,
+      "video_range": [
+        118.475,
+        127.211
+      ],
+      "source_freeze_sec": 465,
+      "mask_prior_terminal_results": true,
+      "lesson": "Display fetch_news(feed_url, source_name) function signature before demonstrating multi-feed output."
+    },
+    {
+      "index": 23,
+      "video_range": [
+        127.211,
+        134.146
+      ],
+      "source_freeze_sec": 470,
+      "mask_prior_terminal_results": true,
+      "lesson": "Highlight both function parameters and contrast parameters and passed arguments, with Java analogy."
+    },
+    {
+      "index": 24,
+      "video_range": [
+        134.146,
+        140.212
+      ],
+      "source_freeze_sec": 495,
+      "mask_prior_terminal_results": true,
+      "lesson": "Explain one reusable function / multiple sources before output is visible."
+    }
+  ],
+  "qa": [
+    "Check each boundary +/-1s for narration/caption/source continuity",
+    "Check script never claims try/except exists in the footage when only timeout and raise_for_status() are implemented",
+    "Check TechCrunch/The Verge result reveals only after function introduction",
+    "Listen to full audio and verify content, voice identity and exact teaching order",
+    "Keep sample and final export marked review until temporary narration is replaced and editorial approval is recorded"
+  ]
+}
