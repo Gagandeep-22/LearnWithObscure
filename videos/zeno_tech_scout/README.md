@@ -87,3 +87,20 @@ uv run --with pillow python videos/zeno_tech_scout/edit_v12.py --source "C:\path
 creator-approved voices. Re-render using the approved voices and do an
 end-to-end listening/visual review before publishing. The existing technical
 decode check is not a substitute for that editorial approval.
+
+## V12 review corrections — December 2, 2026
+
+Four creator-requested changes are tracked in the updated [v12_shot_map.csv](v12_shot_map.csv) and [edit_v11.py](edit_v11.py):
+
+1. Show an unobtrusive **Windows uv installation** card during the early `uv` introduction: `winget install --id=astral-sh.uv -e`, then `uv --version`.
+2. During dialogue cues 62–64 (~6:23 to 6:47), hold on **actual source time 1947.0**, when the OpenAI–Apple lawsuit classifier output is already complete and clearly says `Relevant: False`. Do not scroll past this result during the discussion.
+3. In cue 71 (~7:40 to 7:48), advance through the transition to the completed **Step 6** code, then **hold the finished code** for approximately 1.7 seconds instead of freezing during the change. Show the code/editor crop, not the terminal-only crop.
+4. The reproducible 1080p main editor resolves mascot images exclusively from **`assets/characters/student_chibi.png`** and **`assets/characters/robot_mentor.png`**. Do not substitute crops from footage, AI approximations, or redesigned characters.
+
+The editor now defaults to `v12_shot_map.csv`. The creator-provided reference video and source recording remain private media files and are not checked into Git.
+
+### Export QA / not yet the upload master
+
+A distinct **V12 720p synchronization review** was rendered with the existing narration and the first three timing/visual corrections. Technical checks passed: 1280×720 H.264, 30fps, AAC, ~9:21 duration, complete video decode, and an **identical audio-stream MD5** compared with V10 (`e432feacefe3473fcd870c9bdf46a58d`). A human final playback and visual check are still recommended.
+
+**Important:** The 720p V12 review **does not contain the final corrected persistent mascot overlays**; it is deliberately labeled a review and is not YouTube-approved. For the release candidate, run `edit_v11.py` using canonical repository assets, then validate the full 1080p render, speech-to-action timing, license/credential hygiene, and replacement of temporary synthetic voice tracks with approved voices. Do not claim this draft is a finished upload master.
