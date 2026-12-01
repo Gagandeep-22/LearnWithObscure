@@ -72,6 +72,17 @@ def card(row,obscure,zeno):
     headline_size=d.textbbox((0,0),headline,font=font(22,True))[2]
     d.text((1726-headline_size,21),headline,font=font(22,True),fill=PURPLE)
     d.rounded_rectangle((157,67,1763,974),11,outline=PURPLE,width=3)
+    # Setup-only tip: displays an official Windows installation method
+    # while uv is introduced, without replacing or obscuring the VS Code footage.
+    if int(row['i']) in (1,2,3):
+        d.rounded_rectangle((1040,83,1748,218),17,fill=WHITE,
+                            outline=PINK,width=4)
+        d.text((1062,97),"INSTALL uv  •  WINDOWS",font=font(23,True),fill=PURPLE)
+        d.text((1062,133),"PowerShell:",font=font(20,True),fill=DARK)
+        d.text((1062,161),"winget install --id=astral-sh.uv -e",
+               font=font(20,True),fill=DARK)
+        d.text((1062,192),"Then verify: uv --version",
+               font=font(17),fill=PURPLE)
     name,_,spoken=row['narration'].partition(':')
     who='obscure' if name.strip().lower()=='obscure' else 'zeno'
     accent=PINK if who=='obscure' else PURPLE
@@ -115,7 +126,10 @@ def segment(row, source, overlay, dest):
         timing=f'trim=duration=0.07,setpts=PTS-STARTPTS,{scene_filter}'
         source_duration=.11
     else:
-        moving=max(.4,duration-.42)
+        # The last action in cue 71 completes the switch from Step 5
+        # to Step 6; allow a longer visible freeze *after* that change.
+        final_hold=1.70 if int(row['i'])==71 else .42
+        moving=max(.4,duration-final_hold)
         if span<=moving*1.38:
             speed=span/moving
             timing=(f'trim=duration={span:.6f},'
@@ -162,7 +176,7 @@ def main():
     p.add_argument('--reference',type=Path,required=True)
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--shots',type=Path,
-                   default=Path(__file__).with_name('v11_shot_map.csv'))
+                   default=Path(__file__).with_name('v12_shot_map.csv'))
     p.add_argument('--workers',type=int,default=2)
     p.add_argument('--workdir',type=Path)
     p.add_argument('--obscure',type=Path)
