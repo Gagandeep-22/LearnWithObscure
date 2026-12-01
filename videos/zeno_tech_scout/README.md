@@ -54,3 +54,36 @@ RSS/article facts and on-screen API-key placeholders, review subtitle
 readability/audio levels, and render a final master. Do not publish actual
 credentials, third-party copyrighted screenshots without permission, or
 uncorroborated AI/news claims.
+
+## V12 — alignment refinement (December 1, 2026)
+
+Following creator review, V12 corrects the function-argument/deduplication
+and publication-date/calendar sections and the final testing/result reveal.
+
+- Frames remain locked to the existing 80 spoken narration cues, with 15,071
+  coding frames + 632 intro frames + 1,136 outro frames (16,839 total).
+- During explanations and jokes, a held source frame replaces premature typing.
+  Calendar/timestamp source code is not introduced until the calendar dialogue.
+- The Gemini call is held before the final test, and the OpenAI–Apple result is
+  visible during the spoken reaction to it.
+- The H.264 concat now uses `setts=pts=N*512:dts=N*512:duration=512`
+  for a **true continuous 30 FPS timeline**, fixing the approx. 2.7-second V11
+  video timestamp mismatch against the narration master.
+- The resulting review export was inspected at representative calendar,
+  argument, and final-result timestamps and passed a full FFmpeg decode;
+  video is exactly 561.300 seconds, audio 561.281 seconds.
+
+Inputs: [edit_v12.py](edit_v12.py), [v12_shot_map.csv](v12_shot_map.csv).
+Review asset: `Zeno_Tech_Scout_V12_1080p_Refined_Review.mp4`
+(available in the ChatGPT conversation, **not committed** because of size).
+
+From the repository root with the original recording and V10 review downloaded:
+
+```powershell
+uv run --with pillow python videos/zeno_tech_scout/edit_v12.py --source "C:\path\to\original-recording.mp4" --reference "C:\path\to\Zeno_Tech_Scout_V10_Live_Footage_Sync_Review.mp4" --output "C:\path\to\Zeno_Tech_Scout_V12_1080p.mp4"
+```
+
+**Publication gate still open:** the V10/V12 audio is temporary, not the
+creator-approved voices. Re-render using the approved voices and do an
+end-to-end listening/visual review before publishing. The existing technical
+decode check is not a substitute for that editorial approval.
