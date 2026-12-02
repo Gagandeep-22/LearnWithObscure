@@ -145,3 +145,30 @@ master. The inherited V10 voice track is temporary, so final approved
 Obscure/Zeno voice tracks and a subjective end-to-end playback are required
 before posting. An end-to-end decode check establishes technical completeness,
 not perfection of every visual cue.
+
+## V14 — narrative-first modern picture review (December 2, 2026)
+
+This is a **review video**, not an approved YouTube release. Files:
+- [render_v14.py](render_v14.py) — reproducible 1080p rendering code. Invoke from the repository after downloading the original footage and V10 reference audio. Pass the actual repo assets `assets/characters/student_chibi.png` and `assets/characters/robot_mentor.png` for canonical full-body character artwork.
+- [v14_shot_map.csv](v14_shot_map.csv) — 80 source-footage mappings, retimed to match the discussed technical concepts.
+- [v14_voiceover_revisions.md](v14_voiceover_revisions.md) — **required replacement spoken lines**. The review still carries V10 audio, not these rewritten recordings.
+
+### Review edit changes
+
+- Replaced classroom-style progress bars/lesson counters and oversized sidebars with a dark, modern lower-third, unobtrusive contextual notes, and unobstructed widescreen code.
+- Purple is assigned to Obscure; pink to Zeno Sensei. Both character illustrations remain on screen during coding. For a production render use the exact canonical character PNGs in the repository, not screenshots or AI reinterpretations.
+- Framed `remove_duplicates` and `seen_links` during deduplication, keeping the early `calendar.timegm` expression outside the focal crop. Show `calendar.timegm` during publication-date and UTC sorting narration.
+- Used full-width capture for `.env` creation so VS Code Explorer isn't accidentally cropped.
+- Updated the teaching panels to explain the temporarily **commented-out keyword filter**, the mixed generic tech-headline inputs, why a **headline-only** Gemini classification missed the OpenAI–Apple lawsuit, the missing `summary` key and fallback, and the final **title + summary** rerun.
+- Replaced the fabricated grinder visual gag with **real Black Friday shopping headlines** visible in the recorded results. The *spoken* grinder jokes still require the voiceover revisions linked above.
+- Preserved a full ~38s outro and 9:21.3 overall picture runtime.
+
+### Rebuild
+
+```powershell
+uv run --with pillow python videos/zeno_tech_scout/render_v14.py --source "C:\\path\\to\\original-recording.mp4" --reference "C:\\path\\to\\Zeno_Tech_Scout_V10_Live_Footage_Sync_Review.mp4" --map videos/zeno_tech_scout/v14_shot_map.csv --obscure assets/characters/student_chibi.png --zeno assets/characters/robot_mentor.png --output "C:\\path\\to\\Zeno_Tech_Scout_V14_Modern_Edit_Review.mp4"
+```
+
+**Export check:** the local review is 1920×1080, H.264, 30fps, 16,839 frames, 561.300s, with AAC narration lasting 561.281s. Full FFmpeg decode passed.
+
+**Publication gate:** Regenerate approved voices and rebuild subtitles, then human-review the actual scene changes and audio before uploading. The video has **not** yet been verified to be perfectly synchronized with rewritten narration, because those new recordings are not present.
