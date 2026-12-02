@@ -194,3 +194,32 @@ The creator approved the lavender/purple V15 style but flagged two issues:
 To prevent reuse of cached old cards/segments, V15 now defaults to a distinct `media/zeno_tech_scout/v15_font_dedup_fix_work` work directory (unless explicitly overridden with `--workdir`). **A full V15 revised export is not yet verified**. Retain the established visual style and do not change unrelated dialogue/scenes.
 
 For a fast partial render of just these four affected clips, append `--only 26 27 28 29` to the usual V15 command. Review the generated `media/zeno_tech_scout/v15_font_dedup_fix_work/parts/027.mp4` (scene filenames are zero-padded) before the full 80-scene export. The V15 intro font change is visible only in a full render, not that dedup-only preview.
+
+## V16 — environment placeholder, Gemini context story, and fuller bookends (December 3, 2026)
+
+The creator's next three requests were: show the literal placeholder `GEMINI_API_KEY=your_api_key` being entered into the `.env` file before continuing to `ai_classifier.py`; explain *why* the OpenAI/Apple lawsuit was misclassified and how the `summary` update fixed it; and add more meaningful content to the approved pastel-template intro/outro cards.
+
+**Committed files:**
+- [v14_shot_map.csv](v14_shot_map.csv) (the current source-to-cue map, updated without changing the 80 dialogue-frame budgets): cues 42–45 show actual `.env` editing around recording 1298–1305s; cue 65 holds the actual classifier with `classify_article(title, summary="")`; cue 66 holds the actual `KeyError: 'summary'`; cues 67–69 show adding the missing summary field to the RSS article record.
+- [render_v16_story_polish.py](render_v16_story_polish.py): retains the approved V15 lavender/white/purple/pink template, adds context-specific annotations for real screenshots, and enriches the previously empty intro/outro with an illustrated connected three-step explanation. Both mascots still use the supplied canonical repo assets.
+- [V16_NARRATION_PATCH.md](V16_NARRATION_PATCH.md): **proposed replacement dialogue only**, targeted at the first Gemini result through lawsuit false-negative, context/summaries, and final fix. This is not yet an audio file.
+
+**Current editorial status:** GitHub contains these changes, but there is **no verified final V16 video master**. Running the renderer with the old V10 reference audio produces a *visual review* only. The content between the first Gemini test and the lawsuit, and the coffee-grinder joke, still plays in the original voiceover until the approved Achird/Leda replacement clips are generated, then re-timed with captions. Do not confuse a corrected timeline map or proposed transcript with a synchronized new voice recording.
+
+Render from PowerShell at the repository root (with FFmpeg installed):
+
+```powershell
+git pull origin main
+uv run --with pillow python videos/zeno_tech_scout/render_v16_story_polish.py `
+  --source "$HOME\Videos\2026-11-29 18-33-47.mp4" `
+  --reference "$HOME\Downloads\Zeno_Tech_Scout_V10_Live_Footage_Sync_Review.mp4" `
+  --map videos/zeno_tech_scout/v14_shot_map.csv `
+  --obscure assets/characters/student_chibi.png `
+  --zeno assets/characters/robot_mentor.png `
+  --output media/zeno_tech_scout/Zeno_Tech_Scout_V16_Review.mp4 `
+  --workers 2
+```
+
+The script defaults to a **new** work directory `media/zeno_tech_scout/v16_story_polish_work` to avoid reusing V15's stale cached scene images.
+
+**QA gate:** Inspect source-specific screenshot matching, audio/visual alignment, readable heading text, intro/outro transitions and the resulting 1080p output. Re-record the script changes before declaring anything YouTube-ready. Never expose actual API keys in the finished video.
