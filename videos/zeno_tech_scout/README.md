@@ -172,3 +172,12 @@ uv run --with pillow python videos/zeno_tech_scout/render_v14.py --source "C:\\p
 **Export check:** the local review is 1920×1080, H.264, 30fps, 16,839 frames, 561.300s, with AAC narration lasting 561.281s. Full FFmpeg decode passed.
 
 **Publication gate:** Regenerate approved voices and rebuild subtitles, then human-review the actual scene changes and audio before uploading. The video has **not** yet been verified to be perfectly synchronized with rewritten narration, because those new recordings are not present.
+
+
+## V15 — restore the established Learn With Obscure template (December 3, 2026)
+
+**Creator direction:** Drop the dark V14 presentation redesign. Reuse the established visual identity from `VIDEO_PRODUCTION_TEMPLATE.md`, `src/learnwithobscure/scenes/ai_universe.py` and the DSA episodes. The approved palette is lavender `#E6D9F2`, dark purple `#352044`, purple `#7B3FA1`, lavender `#A987C5`, pink `#FF75AC`, and white. Character drawings must be the **original** `assets/characters/student_chibi.png` and `assets/characters/robot_mentor.png`, never AI variations or screenshot crops.
+
+[render_v15_channel_template.py](render_v15_channel_template.py) applies this style as a presentation-only wrapper around the existing `render_v14.py` source-footage and narration timeline. It uses the full-width VS Code demonstration, a restrained white header, a familiar white dialogue/caption card, small context panels only during meaningful explanations, and the two original mascots. No dark-mode dashboard, lesson count, progress meter, or bulky classroom sidebars. Its render command is in the module's docstring.
+
+**Verification / release gate:** The template module was reviewed against AI Universe / DSA style code and tested using representative setup, deduplication, UTC-date, and non-AI-news frames. It was committed to GitHub. A complete 9:21 V15 export has **not** yet been verified; do not treat the template screenshots or earlier V14 MP4 as a V15 master. V14 still uses temporary dialogue, so voice revisions and a fresh end-to-end synchronization review remain necessary before publishing.
