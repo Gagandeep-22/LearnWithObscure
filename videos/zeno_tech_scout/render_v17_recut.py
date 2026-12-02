@@ -39,12 +39,12 @@ POPUPS={
     14: ('HTTP error handling', (355,370,1065,590), 575.0),
     15: ('HTTP error handling', (355,370,1065,590), 575.0),
     27: ('Deduplicate links', (305,253,855,475), 602.5),
-    62: ('OpenAI–Apple: headline-only result', (283,675,1260,742), 1947.0),
-    63: ('OpenAI–Apple: headline-only result', (283,675,1260,742), 1947.0),
+    62: ('OpenAI–Apple: headline-only result', (310,777,1070,855), 1947.0),
+    63: ('OpenAI–Apple: headline-only result', (310,777,1070,855), 1947.0),
     65: ('Gemini: title + summary', (310,124,1130,535), 2010.0),
-    66: ('Missing summary field', (270,580,1250,836), 2170.0),
+    66: ('Missing summary field', (310,590,1050,825), 2170.0),
     67: ('Capture article summary', (315,95,1050,425), 2197.0),
-    77: ('Result after adding context', (280,590,1260,829), 2379.5),
+    77: ('Result after adding context', (290,590,1100,817), 2379.5),
 }
 
 
@@ -83,26 +83,29 @@ def popup(src, idx, path, stills):
     frame=source_image(src,tm,stills/f'{str(tm).replace(".","_")}.png')
     excerpt=frame.crop(rect)
     image=Image.new('RGBA',(1920,1080),(0,0,0,0));d=ImageDraw.Draw(image)
-    x,y,w,h=955,352,785,332
-    if idx in (14,15): y,h=310,455
-    if idx in (62,63): y,h=422,270
+    # Readable large callouts (~39% wider than V17's original). Keep every
+    # overlay within the VS Code demo, above the speaker-caption strip.
+    x,y,w,h=628,288,1090,460
+    if idx in (14,15): y,h=216,565
+    if idx in (62,63): y,h=362,385
+    if idx in (65,66,67,77): y,h=254,500
     d.rounded_rectangle((x+9,y+11,x+w+9,y+h+11),22,fill=(40,25,61,83))
     d.rounded_rectangle((x,y,x+w,y+h),22,fill='#FFFFFFF8',outline='#7B3FA1',width=5)
     d.rounded_rectangle((x+16,y+14,x+w-16,y+61),12,fill='#E6D9F2')
     title='CLOSE-UP  ·  '+name.upper()
-    d.text((x+34,y+19),title,font=font(22,True),fill='#352044')
+    d.text((x+34,y+19),title,font=font(29,True),fill='#352044')
     # Leave enough breathing room around a readable, genuinely recorded code/output crop.
     if idx in (14,15):
         request=source_image(src,151.0,stills/'151_0.png').crop((355,129,875,330))
         a_width=w-56
-        a_height=134
+        a_height=185
         request=request.resize((a_width,a_height),Image.Resampling.LANCZOS)
-        d.rounded_rectangle((x+26,y+76,x+w-26,y+231),11,fill='#11121B')
-        image.paste(request,(x+28,y+85))
-        excerpt=excerpt.resize((a_width,151),Image.Resampling.LANCZOS)
-        d.rounded_rectangle((x+26,y+245,x+w-26,y+h-15),11,fill='#11121B')
-        image.paste(excerpt,(x+28,y+254))
-        d.line((x+42,y+235,x+w-42,y+235),fill='#FF75AC',width=4)
+        d.rounded_rectangle((x+26,y+74,x+w-26,y+291),11,fill='#11121B')
+        image.paste(request,(x+28,y+87))
+        excerpt=excerpt.resize((a_width,209),Image.Resampling.LANCZOS)
+        d.rounded_rectangle((x+26,y+307,x+w-26,y+h-16),11,fill='#11121B')
+        image.paste(excerpt,(x+28,y+320))
+        d.line((x+42,y+297,x+w-42,y+297),fill='#FF75AC',width=4)
     else:
         usablew,usableh=w-46,h-92
         ratio=min(usablew/excerpt.width,usableh/excerpt.height)
@@ -187,7 +190,7 @@ def main():
     total=int(stream.get('nb_read_frames') or stream.get('nb_frames') or 0)
     if total and total!=TOTAL_FRAMES:
         raise ValueError(f'Expected {TOTAL_FRAMES} source frames; found {total}. Do not recut an already-trimmed edit.')
-    wd=a.workdir or a.output.parent/'v17_recut_work'
+    wd=a.workdir or a.output.parent/'v17_large_callouts_work'
     for fld in ('stills','popups','scenes'): (wd/fld).mkdir(parents=True,exist_ok=True)
     offsets={};off=INTRO_FRAMES
     for idx,row in enumerate(rows):offsets[idx]=off;off+=int(row['n'])
