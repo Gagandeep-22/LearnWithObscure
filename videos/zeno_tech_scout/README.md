@@ -250,3 +250,25 @@ uv run --with pillow python videos/zeno_tech_scout/render_v17_recut.py \`
 ```
 
 For a fast preview of selected callouts, use the same command with `--only 14 15 27 62` and inspect the generated clips in `media/zeno_tech_scout/v17_recut_work/scenes/`. Omit `--only` for the complete output. The V17 script was Python-compiled and sample scenes **14, 15, 27, 62** were rendered and visually inspected using an available earlier 1080p source as a **proxy**. The completed full V16-to-V17 edit still requires local end-to-end video and audio QA before publication.
+
+## V18 — classifier workflow and narration-driven finishing edit
+
+Creator-reviewed V17 visuals are retained. The new [render_v18_story.py](render_v18_story.py) aligns the classification lesson with the source recording. Specifically, it holds the complete `ai_classifier.py` function during the structured-response explanation, shows `from ai_classifier import classify_article` and the headline-based calls inside `news_fetcher.py`, then shows the OpenAI–Apple headline-only false negative, and moves directly to the **title + summary** correction and rerun. The embarrassing missing-summary `KeyError` detour and the unrelated coffee-grinder sequence are omitted. Model identification and light, context-based jokes are added as **new spoken dialogue**, not silent subtitle edits. The video uses the model identifier present in the recorded code: `gemini-3.8-flash`; the narration-generation model may be a separate Gemini TTS model.
+
+V18 changes the narration duration where lines are replaced. Generate **approved Achird (Obscure)** and **Leda (Zeno Sensei)** audio clips in incremental, resumable requests, and then render the final review. All new audio remains under ignored `media/` rather than source control. The renderer takes the original **V16** video as its starting point, **not the already trimmed V17 MP4**, because it needs source cues that V17 has removed/reordered. It applies the V17-style enlarged code/result callouts and a new picture-and-speech edit.
+
+For Windows PowerShell from the repository root:
+
+```powershell
+git pull origin main
+uv run --env-file .env --with pillow python videos/zeno_tech_scout/render_v18_story.py `
+  --input media/zeno_tech_scout/Zeno_Tech_Scout_V16_Review.mp4 `
+  --source "$HOME\Videos\2026-11-29 18-33-47.mp4" `
+  --map videos/zeno_tech_scout/v14_shot_map.csv `
+  --output media/zeno_tech_scout/Zeno_Tech_Scout_V18_Review.mp4 `
+  --prepare-audio --max-new 6
+```
+
+Repeat the same preparation command until all replacement clips are generated. Then rerun it **without** `--prepare-audio --max-new 6` to export. A separate clip-only test can be run with `--only 43 46 54 55 56 57 65 69` to inspect visual composition without making TTS calls. This creates *individual scene review clips*, not a finished assembled video.
+
+**Editorial status:** Python syntax was checked and affected scene visuals tested against a prior available 1080p review proxy. The committed renderer has **not** yet been used to generate a full V18 master, as the user's V16 source video and final replacement audio are not available for end-to-end verification here. The review must pass audio playback, character/artwork consistency, video continuity and secret-scanning checks before publication.
