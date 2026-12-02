@@ -183,3 +183,14 @@ uv run --with pillow python videos/zeno_tech_scout/render_v14.py --source "C:\\p
 **Verification / release gate:** The template module was reviewed against AI Universe / DSA style code and tested using representative setup, deduplication, UTC-date, and non-AI-news frames. It was committed to GitHub. A complete 9:21 V15 export has **not** yet been verified; do not treat the template screenshots or earlier V14 MP4 as a V15 master. V14 still uses temporary dialogue, so voice revisions and a fresh end-to-end synchronization review remain necessary before publishing.
 
 **Design approval (December 3, 2026):** Creator approved the V15 channel-style preview. Keep the established pastel lavender/white/purple/pink template, original character art, simple dialogue card, and demo-focused framing. Do **not** revert to the V14 dark dashboard, counters, progress bars, or screenshot-derived mascot crops. This is a **visual-style approval only**, not approval of the unfinished full export, temporary narration, or synchronization.
+
+### V15 targeted revision — font size + deduplication source timing (December 3, 2026)
+
+The creator approved the lavender/purple V15 style but flagged two issues:
+
+- On Windows, the prior renderer found no Linux fonts and silently used Pillow's tiny default bitmap font. `render_v15_channel_template.py` now selects actual Windows scalable fonts (Segoe UI/Arial), with explicit error instead of a tiny silent fallback. Headers, intro cards, captions, and context panels should now render at intended sizes.
+- The previous dedup sequence mistakenly showed later publication-date code. `v14_shot_map.csv` now uses actual source recording **601–607 seconds**, including the **602-second insertion of `remove_duplicates()`**. The editor holds the complete function for the later explanation. `render_v14.py` also shifts the dedicated dedup crop upward so the function is centered rather than terminal or calendar code.
+
+To prevent reuse of cached old cards/segments, V15 now defaults to a distinct `media/zeno_tech_scout/v15_font_dedup_fix_work` work directory (unless explicitly overridden with `--workdir`). **A full V15 revised export is not yet verified**. Retain the established visual style and do not change unrelated dialogue/scenes.
+
+For a fast partial render of just these four affected clips, append `--only 26 27 28 29` to the usual V15 command. Review the generated `media/zeno_tech_scout/v15_font_dedup_fix_work/parts/027.mp4` (scene filenames are zero-padded) before the full 80-scene export. The V15 intro font change is visible only in a full render, not that dedup-only preview.
