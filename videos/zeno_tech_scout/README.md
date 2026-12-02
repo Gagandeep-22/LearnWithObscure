@@ -104,3 +104,44 @@ The editor now defaults to `v12_shot_map.csv`. The creator-provided reference vi
 A distinct **V12 720p synchronization review** was rendered with the existing narration and the first three timing/visual corrections. Technical checks passed: 1280×720 H.264, 30fps, AAC, ~9:21 duration, complete video decode, and an **identical audio-stream MD5** compared with V10 (`e432feacefe3473fcd870c9bdf46a58d`). A human final playback and visual check are still recommended.
 
 **Important:** The 720p V12 review **does not contain the final corrected persistent mascot overlays**; it is deliberately labeled a review and is not YouTube-approved. For the release candidate, run `edit_v11.py` using canonical repository assets, then validate the full 1080p render, speech-to-action timing, license/credential hygiene, and replacement of temporary synthetic voice tracks with approved voices. Do not claim this draft is a finished upload master.
+
+
+## V13 full-width branded review — December 2, 2026
+
+V13 addresses the creator's next review of the original V12 cut (calendar/arguments
+desynchronization, tight terminal-only zoom, unexplained coffee-grinder joke,
+missing outro, and persistent characters/technical notes).
+
+- **Source alignment:** [v13_shot_map.csv](v13_shot_map.csv) locks all 80 spoken
+  coding cues to individual source footage ranges. The source-URL and
+  `fetch_news(feed_url, source_name)` explanation now targets the actual
+  function/signature and TechCrunch/The Verge source list. Timeout and
+  `httpx` HTTP-error handling have source-specific sections.
+- **Readability:** [edit_v13.py](edit_v13.py) uses a wider 16:9 capture
+  window rather than the earlier narrow, enlarged terminal crop; captions and
+  panels occupy separate screen regions. Both Obscure and Zeno Sensei remain
+  visible in the coding portions. The editor loads character art from
+  `assets/characters/` by default rather than inventing replacement characters.
+- **Humor clarity:** the espresso-grinder gag is accompanied by a prominent
+  *illustrative, not a real RSS headline* label. This prevents viewers from
+  mistaking the on-screen example for a sourced news item.
+- **Outro continuity:** preserve the original approved intro/outro visuals from
+  the V10 reference video and retain their audio from the reference track.
+  **The last 38 seconds must contain actual video frames**, fixing the
+  V12 review's premature picture ending at 8:43.
+- **Full-session V13 review render:** rendered at 1920×1080, 30fps, H.264/AAC;
+  the completed file contains **16,839 video frames** and runs **561.300s**
+  (9:21.3), with audio lasting 561.281s. Full decode with `ffmpeg -xerror`
+  succeeded. The video output is a separate conversation download and is not
+  checked into Git because of its size.
+
+A regenerated source-driven render script and review assets also accompany the
+download in the conversation. Use the native original mascot PNGs in the
+repository for any subsequent production export; the conversation review used
+existing introductory character illustrations.
+
+**Publication status:** V13 is an *editorial review*, not an approved YouTube
+master. The inherited V10 voice track is temporary, so final approved
+Obscure/Zeno voice tracks and a subjective end-to-end playback are required
+before posting. An end-to-end decode check establishes technical completeness,
+not perfection of every visual cue.
