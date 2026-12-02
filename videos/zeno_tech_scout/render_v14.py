@@ -200,7 +200,7 @@ def segment(row,source,overlay,output):
     st=float(row['source_start']);en=float(row['source_end']);span=en-st
     y=22 if i<=45 else 63 if i<=57 else 93
     if 26<=i<=29:
-        vf=f'fps=30,crop=1420:715:275:360,scale={CW}:{CH}:flags=fast_bilinear'
+        vf=f'fps=30,crop=1420:715:275:100,scale={CW}:{CH}:flags=fast_bilinear'
     else:
         vf=f'fps=30,crop=1920:968:0:{y},scale={CW}:{CH}:flags=fast_bilinear'
     # Work from short original capture windows instead of decoding a 100s typing run
