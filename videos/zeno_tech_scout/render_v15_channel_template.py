@@ -11,8 +11,44 @@ Run from repository root with original private footage and reference audio:
 Uses render_v14's cue/frame handling; replaces only visuals. Existing V10 audio
 is provisional and must be replaced/approved before uploading to YouTube.
 """
-from PIL import Image, ImageDraw
+from functools import lru_cache
+from pathlib import Path
+import os
+import sys
+
+from PIL import Image, ImageDraw, ImageFont
 import render_v14 as v14
+
+@lru_cache(maxsize=128)
+def channel_font(size, bold=False):
+    """Always use a scalable TrueType face, including in Windows/PowerShell.
+
+    The former Linux-only font lookup silently fell back to Pillow's tiny
+    bitmap font on Windows, shrinking headings and dialogue to illegibility.
+    """
+    fonts_dir = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
+    names = (("segoeuib.ttf", "arialbd.ttf", "calibrib.ttf") if bold else
+             ("segoeui.ttf", "arial.ttf", "calibri.ttf"))
+    candidates = [fonts_dir / name for name in names]
+    candidates += [
+        Path("/usr/share/fonts/truetype/lato/") /
+        ("Lato-Bold.ttf" if bold else "Lato-Regular.ttf"),
+        Path("/usr/share/fonts/truetype/dejavu/") /
+        ("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"),
+        Path("/System/Library/Fonts/") / "Helvetica.ttc",
+    ]
+    for path in candidates:
+        try:
+            return ImageFont.truetype(str(path), int(size))
+        except (OSError, ValueError):
+            pass
+    raise RuntimeError(
+        "No scalable font available. Install Segoe UI or Arial; "
+        "the renderer will not silently use Pillow's tiny default font."
+    )
+
+# Replace V14's Linux-specific font lookup before building any V15 cards.
+v14.font = channel_font
 
 W,H=1920,1080
 BG,DARK,PURPLE,LAVENDER,PINK,WHITE=('#E6D9F2','#352044','#7B3FA1',
@@ -118,4 +154,11 @@ v14.note_overlay=note_overlay
 v14.frame_with_full_pic=frame_with_full_pic
 
 if __name__=='__main__':
+    # Do not reuse stale V15 cards / rendered scene cache after visual or
+    # synchronization changes. Honor --workdir if the creator supplied one.
+    if '--workdir' not in sys.argv:
+        sys.argv.extend([
+            '--workdir',
+            str(Path('media/zeno_tech_scout/v15_font_dedup_fix_work'))
+        ])
     v14.main()
