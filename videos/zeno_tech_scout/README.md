@@ -223,3 +223,30 @@ uv run --with pillow python videos/zeno_tech_scout/render_v16_story_polish.py `
 The script defaults to a **new** work directory `media/zeno_tech_scout/v16_story_polish_work` to avoid reusing V15's stale cached scene images.
 
 **QA gate:** Inspect source-specific screenshot matching, audio/visual alignment, readable heading text, intro/outro transitions and the resulting 1080p output. Re-record the script changes before declaring anything YouTube-ready. Never expose actual API keys in the finished video.
+
+
+## V17 — editorial recut: HTTP explanation, irrelevant joke removal, code callouts
+
+The creator requested moving the early HTTP-error explanation to the actual `try/except` code, cutting the coffee-grinder joke and irrelevant source scrolling **with their spoken audio**, and emphasizing readable excerpts of important code/output.
+
+The new [render_v17_recut.py](render_v17_recut.py) is an **FFmpeg/Pillow post-edit** applied to the **complete V16 video**, not a rerender of V14/V15 or a rewrite of the narration. It uses the original high-quality screen recording for actual-data magnification panels. The edit:
+
+- Moves original spoken cues **14–15** (website nap / timeout and HTTP failure) to immediately after cue **24**, near the actual publisher-specific `try/except httpx.HTTPError` code. Cues 13 and 16 become adjacent, keeping the initial RSS description focused on fetching/parsing.
+- Removes cues **58–61 and 70**, covering the confusing espresso-grinder exchange and scrolling/retail-joke footage. Both the audio and video are removed, and the video jumps from the preceding relevant explanation directly to the actual OpenAI–Apple false-negative result. No contradictory text-only substitutions.
+- Keeps the established lavender/white channel template and original Obscure/Zeno artwork already visible in the V16 MP4.
+- Adds transparent magnification callouts from actual captured frames (not invented code): `uv add`, HTTP request and exception handler, `remove_duplicates`, lawsuit false-negative result, `classify_article(title, summary)`, `KeyError: summary`, RSS summary extraction, and final results. Callouts do not use new character illustrations or synthetic code samples.
+- Splices the video and source audio using whole 30fps frames and exactly **1600 48-kHz audio samples per frame**, preserving synchronization when scenes are reordered. The result is shorter than V16 by the removed cues; do **not** expect a 9:21.3 runtime.
+
+**Important:** This does not generate or claim new dialogue. V16's inherited temporary narration remains everywhere except where original clips are moved or cut. The separately proposed V16 narration replacements remain unrecorded.
+
+Run from the repository root in Windows PowerShell, after `git pull origin main` and a completed V16 rendering:
+
+```powershell
+uv run --with pillow python videos/zeno_tech_scout/render_v17_recut.py \`
+  --input media/zeno_tech_scout/Zeno_Tech_Scout_V16_Review.mp4 \`
+  --source "$HOME\\Videos\\2026-11-29 18-33-47.mp4" \`
+  --map videos/zeno_tech_scout/v14_shot_map.csv \`
+  --output media/zeno_tech_scout/Zeno_Tech_Scout_V17_Review.mp4
+```
+
+For a fast preview of selected callouts, use the same command with `--only 14 15 27 62` and inspect the generated clips in `media/zeno_tech_scout/v17_recut_work/scenes/`. Omit `--only` for the complete output. The V17 script was Python-compiled and sample scenes **14, 15, 27, 62** were rendered and visually inspected using an available earlier 1080p source as a **proxy**. The completed full V16-to-V17 edit still requires local end-to-end video and audio QA before publication.
