@@ -349,8 +349,7 @@ def main():
     outaudio=wd/"official_voice_track_48k.wav"
     build_audio(entries,clipfiles,sizes,decoded,outaudio)
     sequence=wd/"official_concatenation.txt"
-    sequence.write_text("".join("file '"+str(p.resolve()).replace("'","'\\''")+"'
-"
+    sequence.write_text("".join("file '"+str(p.resolve()).replace("'","'\\''")+"'\n"
                                 for p in outputs),encoding="utf-8")
     args.output.parent.mkdir(parents=True,exist_ok=True)
     run(["ffmpeg","-hide_banner","-loglevel","error","-y",
