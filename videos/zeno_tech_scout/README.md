@@ -417,3 +417,37 @@ Start-Process ".\media\zeno_tech_scout\Zeno_Tech_Scout_Official_Final_Review.mp4
 The assembly rebuilds all cue boundaries using actual recorded voice durations and retains the already-approved multi-source argument popup, source-grounded Gemini code/outputs, mascot-only opening followed by project reveal, and the original Obscure Subscribe-art finale. It writes new subtitles so V10 captions cannot disagree with the official words. It keeps V21 intact. Rendering requires the original V18 revised-voice cache (or corresponding V18 scene clips), plus enough V19/V21 cached audio/scene segments to reconstruct exact approved cue boundaries. It fails safely if this source evidence is unavailable; it never guesses.
 
 **Status:** Code committed; full video output is **not yet locally verified** because the creator's source V21 movie and official WAV clips are on their computer. Review pronunciation, clipping, subtitles, screenshot transitions, music/silence, frame count, runtime, and overall watch-through before considering publication. The rendering command does not call Gemini or generate voices.
+
+
+## Final HQ correction — HTTP function signature (December 3, 2026)
+
+The upper HTTP handling close-up previously retained the early `def fetch_news()`
+screenshot although the lower panel already called the parameterized function.
+The official renderer now overlays the matching `fetch_news(feed_url, source_name)`
+source crop from the original recording at 575 seconds **only for the HTTP
+handling dialogue cues 14–15**. The lower callout, timing, official voiceover,
+subtitles, intro, and outro are left as approved. Only the two affected scenes
+use a new cache filename, avoiding stale already-rendered video; other HQ
+segments can be reused.
+
+Run from the repository root (PowerShell), with the original private screen
+recording and approved V21 clean MP4 already present:
+
+```powershell
+git pull origin main
+uv run --with pillow python videos/zeno_tech_scout/render_official_final.py --check
+uv run --with pillow python videos/zeno_tech_scout/render_official_final.py `
+  --input media/zeno_tech_scout/Zeno_Tech_Scout_V21_Clean.mp4 `
+  --source "$HOME\Videos\2026-11-29 18-33-47.mp4" `
+  --output media/zeno_tech_scout/Zeno_Tech_Scout_Official_Final_HQ.mp4 `
+  --high-quality
+Start-Process ".\media\zeno_tech_scout\Zeno_Tech_Scout_Official_Final_HQ.mp4"
+```
+
+The HQ option uses the original 1920×1080/30fps approved project and H.264
+libx264 `-preset slow -crf 17`, YUV420p, with 48kHz narration exported to
+AAC 192kbps. Native UHD detail is not available from this 1080p source;
+upscaling would not recover it. No new Gemini calls are made in this render.
+The source frame is an actual recorded state, not artificially fabricated
+code. Verify the signature visually in the exported film and watch the whole
+output before publishing; the private capture and audio cache are not in Git.
