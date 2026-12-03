@@ -295,3 +295,41 @@ uv run --with pillow python videos/zeno_tech_scout/add_subscribe_end_screen.py \
 ```
 
 **QA requirement:** Visually confirm the original transparent PNG, title/sign readability, timing relative to spoken request, correct full-duration audio, and final subscribe page before publishing. This card is source code committed to GitHub; the complete revised render has not been verified in this session.
+
+## V19 — correct zoom evidence and Part Two subscribe outro (December 3, 2026)
+
+After the creator watched the finished V18, two zoom panels were still missing critical code/result rows, and the original outro retained a rejected coffee-grinder joke and generic "what next?" comment request. The prior subscribe-page post-edit did not produce the desired synchronized finale in the creator's reviewed file.
+
+Use [render_v19_polish.py](render_v19_polish.py) as the **single final V18-to-V19** finishing pass. It takes the user's *completed V18 MP4 with its revised spoken dialogue* (V18_Review or V18_Subscribe_Review) and the actual original recording. The following fixes are integrated rather than stacking another separate subscribe postprocessor:
+
+- Correct the scene-69 live RSS close-up from original recording 2197.0s so the `"summary": entry.get("summary", "No Summary")` field is truly legible in the magnified clip.
+- Correct the scene-77 result close-up from original recording 2379.5s so the OpenAI–Apple headline and its actual `Relevant: True` classification are visible together. This is real recorded evidence, not synthetic Python/output. These source crops were inspected separately.
+- Preserve all video and audio through the original Part Two setup, then cut **before** the obsolete coffee-grinder joke (the original V10 outro at 08:57.621). The following lines are *new* Achird/Leda narration prepared through cached Gemini TTS and fitted to natural speech duration:
+  - Obscure: "So we're only halfway there? Subscribe and join us for Part Two, where we finish building our AI news scout!"
+  - Zeno: "Exactly. Next time we'll verify sources, rank the strongest stories, and choose a headline for Zeno's Brief."
+  - Obscure: "I'll bring the code. You bring a like and a subscribe. Deal?"
+  - Zeno: "Deal! See you in Part Two. Keep learning with Obscure!"
+- Show a **full-screen branded subscribe card for all newly spoken ending lines**. It uses the repository's canonical `assets/characters/Chibi Creator’s Subscribe Moment.png` illustration and original `assets/characters/robot_mentor.png`, preserving their actual designs, a vivid large SUBSCRIBE graphic, and a Part Two teaser.
+- V19's new output defaults to separate `media/zeno_tech_scout/v19_polish_work`, avoiding reuse of stale scene/popup renders. The old subscribe-page standalone postprocessor is **not required** after V19.
+
+Run from the repo root (PowerShell):
+
+```powershell
+git pull origin main
+
+# Prepare only the four new voice lines, cached and resumable.
+uv run --env-file .env --with pillow python videos/zeno_tech_scout/render_v19_polish.py `
+  --prepare-audio --max-new 4
+
+# After "missing: 0", render V19 directly from the completed V18:
+uv run --with pillow python videos/zeno_tech_scout/render_v19_polish.py `
+  --input media/zeno_tech_scout/Zeno_Tech_Scout_V18_Subscribe_Review.mp4 `
+  --source "$HOME\Videos\2026-11-29 18-33-47.mp4" `
+  --output media/zeno_tech_scout/Zeno_Tech_Scout_V19_Review.mp4
+
+Start-Process ".\media\zeno_tech_scout\Zeno_Tech_Scout_V19_Review.mp4"
+```
+
+For a **no-TTS preview** of both corrected panels plus the subscribe image, pass `--source ... --preview-only`. The prepared PNG previews are saved under `media/zeno_tech_scout/v19_polish_work`.
+
+**Verification:** Renderer code passed Python syntax compilation, and both source crops were extracted from the original recording and visually inspected; the exact missing `summary` field and `Relevant: True` are now visible in enlarged panels. A full V19 video master has **not** been rendered or end-to-end playback verified here because the user's completed V18 MP4 and cached revised voice files are only present on their computer. Ask for their output log/error and do not claim V19 is publication-ready before the final audio/video QA.
