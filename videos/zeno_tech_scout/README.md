@@ -385,3 +385,35 @@ Start-Process ".\media\zeno_tech_scout\Zeno_Tech_Scout_V21_Review.mp4"
 ```
 
 **Dependencies:** Original V20 MP4, original source recording, retained `media/zeno_tech_scout/v19_polish_work/narration` old final Zeno WAV to locate the final audio boundary, original approved channel character artwork in `assets/characters`, and a local private Gemini API key for TTS. The output is not uploaded to GitHub. The code was syntax checked and the exact callout was visually inspected using the original recording, but the complete final V21 video still requires local render/playback verification. V21 changes only one closing voice line and does not by itself regenerate all remaining provisional V10 audio.
+
+## Final official voiceover assembly — 82 Gemini Achird/Leda clips
+
+The full creator-approved V21 movie is assembled with [render_official_final.py](render_official_final.py). This is a **new** script; previous V18/V19/V21 renderers only generated selected voice changes, while `prepare_all_official_voices.py` prepares the full script without muxing it into the video.
+
+First ensure all 82 individual WAV clips exist (Obscure=Achird, Zeno Sensei=Leda):
+
+```powershell
+git pull origin main
+uv run --with pillow python videos/zeno_tech_scout/prepare_all_official_voices.py --check
+# Only if anything remains missing; repeat until Missing: 0:
+uv run --env-file .env --with pillow python videos/zeno_tech_scout/prepare_all_official_voices.py --max-new 8
+```
+
+Verify the source V21 edit and cached boundaries without making API calls or rendering:
+
+```powershell
+uv run --with pillow python videos/zeno_tech_scout/render_official_final.py --check
+```
+
+Render from the **approved, complete V21_Clean.mp4** with the actual official voice recordings and matching newly drawn subtitle cards:
+
+```powershell
+uv run --with pillow python videos/zeno_tech_scout/render_official_final.py `
+  --input media/zeno_tech_scout/Zeno_Tech_Scout_V21_Clean.mp4 `
+  --output media/zeno_tech_scout/Zeno_Tech_Scout_Official_Final_Review.mp4
+Start-Process ".\media\zeno_tech_scout\Zeno_Tech_Scout_Official_Final_Review.mp4"
+```
+
+The assembly rebuilds all cue boundaries using actual recorded voice durations and retains the already-approved multi-source argument popup, source-grounded Gemini code/outputs, mascot-only opening followed by project reveal, and the original Obscure Subscribe-art finale. It writes new subtitles so V10 captions cannot disagree with the official words. It keeps V21 intact. Rendering requires the original V18 revised-voice cache (or corresponding V18 scene clips), plus enough V19/V21 cached audio/scene segments to reconstruct exact approved cue boundaries. It fails safely if this source evidence is unavailable; it never guesses.
+
+**Status:** Code committed; full video output is **not yet locally verified** because the creator's source V21 movie and official WAV clips are on their computer. Review pronunciation, clipping, subtitles, screenshot transitions, music/silence, frame count, runtime, and overall watch-through before considering publication. The rendering command does not call Gemini or generate voices.
