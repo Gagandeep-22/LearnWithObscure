@@ -71,8 +71,24 @@ def final_clip_path(narration_dir: Path) -> Path:
     return narration_dir / f'zeno_final_{key}.wav'
 
 
+def find_cached_final_voice(current_dir: Path) -> Path:
+    """Reuse the exact same Leda clip from the V21 cache before the visual fix.
+
+    The no-underline revision moved --workdir to invalidate old PNG frames,
+    but the original official voice is still valid and must not be re-billed.
+    """
+    wanted = final_clip_path(current_dir)
+    previous = final_clip_path(
+        ROOT / 'media' / 'zeno_tech_scout' / 'v21_final_work' / 'narration'
+    )
+    for candidate in (wanted, previous):
+        if candidate.is_file() and candidate.stat().st_size > 1024:
+            return candidate
+    return wanted
+
+
 def prepare(narration_dir: Path):
-    path = final_clip_path(narration_dir)
+    path = find_cached_final_voice(narration_dir)
     if path.is_file() and path.stat().st_size > 1024:
         print('OFFICIAL OUTRO VOICE: cached', path)
         return
@@ -282,7 +298,7 @@ def main():
         return
     for name,val in (('--input',a.input),('--source',a.source),('--output',a.output)):
         if not val:p.error(f'{name} is required to export V21')
-    last=final_clip_path(a.workdir/'narration')
+    last=find_cached_final_voice(a.workdir/'narration')
     if not last.is_file() or last.stat().st_size<1000:
         raise FileNotFoundError('New official Zeno line is missing. Run --prepare-audio first.')
     render_video(a.input,a.source,a.output,a.workdir,
