@@ -272,3 +272,26 @@ uv run --env-file .env --with pillow python videos/zeno_tech_scout/render_v18_st
 Repeat the same preparation command until all replacement clips are generated. Then rerun it **without** `--prepare-audio --max-new 6` to export. A separate clip-only test can be run with `--only 43 46 54 55 56 57 65 69` to inspect visual composition without making TTS calls. This creates *individual scene review clips*, not a finished assembled video.
 
 **Editorial status:** Python syntax was checked and affected scene visuals tested against a prior available 1080p review proxy. The committed renderer has **not** yet been used to generate a full V18 master, as the user's V16 source video and final replacement audio are not available for end-to-end verification here. The review must pass audio playback, character/artwork consistency, video continuity and secret-scanning checks before publication.
+
+
+## Original Obscure Subscribe Moment end screen
+
+Use [add_subscribe_end_screen.py](add_subscribe_end_screen.py) to append a **creator-requested** branded subscribe page to a finished V18 review. The artwork is the existing repository asset `assets/characters/Chibi Creator’s Subscribe Moment.png` (the original Obscure holding a Subscribe sign) and `assets/characters/robot_mentor.png` (Zeno Sensei). The design maintains our approved lavender/white/purple/pink template, uses a large legible Subscribe CTA, and advertises Part Two: fact-checking and ranking headlines.
+
+The card begins around **9:01.279 in the original outro time base**, when the existing Zeno Sensei dialogue says to subscribe, rather than interrupting the technical conclusion. The post-processor retains the MP4's existing audio unchanged. It places a static full-resolution illustration over the original video for the final 601 frames (~20s). This is a review feature, not a published YouTube clickable element.
+
+Preview the art without rendering a video:
+
+```powershell
+uv run --with pillow python videos/zeno_tech_scout/add_subscribe_end_screen.py --preview-only
+```
+
+After rendering V18 with its own separate narration/audio workflow, apply the end card:
+
+```powershell
+uv run --with pillow python videos/zeno_tech_scout/add_subscribe_end_screen.py \`
+  --input media/zeno_tech_scout/Zeno_Tech_Scout_V18_Review.mp4 \`
+  --output media/zeno_tech_scout/Zeno_Tech_Scout_V18_Subscribe_Review.mp4
+```
+
+**QA requirement:** Visually confirm the original transparent PNG, title/sign readability, timing relative to spoken request, correct full-duration audio, and final subscribe page before publishing. This card is source code committed to GitHub; the complete revised render has not been verified in this session.
