@@ -354,3 +354,34 @@ Start-Process ".\media\zeno_tech_scout\Zeno_Tech_Scout_V20_Review.mp4"
 For static preview use `--preview-only` and inspect `media/zeno_tech_scout/v20_intro_work/intro_stage_0.png` and `intro_stage_1.png`. Renderer was syntax checked, original character visuals inspected, and FFmpeg tested against a 22-second 1080p/30fps sample with audio. Full creator V19 video is not available here; final rendering/playback must be done locally.
 
 **Voiceover status:** This V20 edit preserves the existing sound from V19; it **does not regenerate official voiceovers**. The recognized character voice choices are Obscure = Achird and Zeno Sensei = Leda. Some V18/V19 revised lines already use those Gemini TTS voice names; replacing remaining provisional original reference speech throughout the finished film is a separate complete narration replacement/re-timing and audio QC task. Avoid claiming the full V20 audio is already final.
+
+## V21 — reusable feed arguments close-up + final Zeno voice correction
+
+**Creator-requested changes only:** The V20 opening and all approved classroom visuals are retained. During the multi-source refactor (shot-map cues 22–24), [render_v21_final_polish.py](render_v21_final_polish.py) shows one large lavender-framed close-up from the original **575s** screen recording: `fetch_news(feed_url, source_name)`, publisher URLs for TechCrunch/The Verge, and the actual `fetch_news(feed_url, source_name)` invocation. The callout keeps the actual VS Code source pixels and does not invent code.
+
+The final V19 Zeno line incorrectly replied **"Deal!"** to a proposal made to the viewer. V21 uses the established Leda voice to replace **only** that closing audio and matching original-art subscribe card caption with **"See you in Part Two. Keep learning with Obscure!"**. Obscure's preceding like/subscribe joke stays. No other voiceovers are modified.
+
+Windows PowerShell from the repo root:
+
+```powershell
+git pull origin main
+
+# Make the one new Zeno Sensei (Leda) voice clip, cached automatically.
+uv run --env-file .env --with pillow python videos/zeno_tech_scout/render_v21_final_polish.py `
+  --prepare-audio
+
+# Optional: verify the code closeup and final subscribe caption as images.
+uv run --with pillow python videos/zeno_tech_scout/render_v21_final_polish.py `
+  --source "$HOME\Videos\2026-11-29 18-33-47.mp4" `
+  --preview-only
+
+# Apply both changes to the already approved V20 movie.
+uv run --with pillow python videos/zeno_tech_scout/render_v21_final_polish.py `
+  --input media/zeno_tech_scout/Zeno_Tech_Scout_V20_Review.mp4 `
+  --source "$HOME\Videos\2026-11-29 18-33-47.mp4" `
+  --output media/zeno_tech_scout/Zeno_Tech_Scout_V21_Review.mp4
+
+Start-Process ".\media\zeno_tech_scout\Zeno_Tech_Scout_V21_Review.mp4"
+```
+
+**Dependencies:** Original V20 MP4, original source recording, retained `media/zeno_tech_scout/v19_polish_work/narration` old final Zeno WAV to locate the final audio boundary, original approved channel character artwork in `assets/characters`, and a local private Gemini API key for TTS. The output is not uploaded to GitHub. The code was syntax checked and the exact callout was visually inspected using the original recording, but the complete final V21 video still requires local render/playback verification. V21 changes only one closing voice line and does not by itself regenerate all remaining provisional V10 audio.
