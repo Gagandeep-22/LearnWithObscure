@@ -210,7 +210,7 @@ def make_caption(entry,path):
     canvas.save(path,optimize=True)
 
 
-def scene_from_source(video, entry, start, old, target, output, caption):
+def scene_from_source(video, entry, start, old, target, output, caption, preset, crf):
     """Keep approved code footage, shorten/hold only inside a single cue."""
     if output.is_file() and output.stat().st_size>3000:
         return
@@ -224,18 +224,18 @@ def scene_from_source(video, entry, start, old, target, output, caption):
           f"[0:v]{vf}[raw];[raw][1:v]overlay=0:0:format=auto,"
           "format=yuv420p[v]",
           "-map","[v]","-an","-frames:v",str(target),"-r","30",
-          "-c:v","libx264","-preset","veryfast","-crf","21",
+          "-c:v","libx264","-preset",preset,"-crf",str(crf),
           "-pix_fmt","yuv420p","-threads","2",output]
     run(args)
 
 
-def still_scene(image, n, output):
+def still_scene(image, n, output, preset, crf):
     if output.is_file() and output.stat().st_size>3000:
         return
     run(["ffmpeg","-hide_banner","-loglevel","error","-y",
          "-loop","1","-framerate","30","-i",image,
          "-frames:v",str(n),"-r","30","-an",
-         "-c:v","libx264","-preset","veryfast","-crf","21",
+         "-c:v","libx264","-preset",preset,"-crf",str(crf),
          "-pix_fmt","yuv420p","-threads","2",output])
 
 
@@ -256,8 +256,10 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--input",type=Path,default=DEFAULT_V21)
     ap.add_argument("--output",type=Path,default=DEFAULT_OUTPUT)
-    ap.add_argument("--workdir",type=Path,
-                    default=ROOT/"media"/"zeno_tech_scout"/"official_final_work")
+    ap.add_argument("--workdir",type=Path,default=None,
+                    help="Render cache; defaults to a separate cache for HQ")
+    ap.add_argument("--high-quality",action="store_true",
+                    help="Encode each source scene with CRF 17 / slow in a fresh cache")
     ap.add_argument("--check",action="store_true",
                     help="Verify 82 clips and source edit timing without rendering")
     ap.add_argument("--max-scenes",type=int,default=0,
@@ -296,7 +298,11 @@ def main():
         print("PASS: all official voice clips and V21 cue boundaries found.")
         return
 
-    wd=args.workdir
+    wd=(args.workdir or ROOT/"media"/"zeno_tech_scout"/
+        ("official_final_hq_work" if args.high_quality else "official_final_work"))
+    preset="slow" if args.high_quality else "veryfast"
+    crf=17 if args.high_quality else 21
+    print(f"Encoding scene segments: preset={preset}, CRF={crf}, cache={wd}",flush=True)
     for name in ("cards","stages","scenes"):
         (wd/name).mkdir(parents=True,exist_ok=True)
     # Every approved line gets a separate actual voice clip and exact-frame
@@ -315,7 +321,7 @@ def main():
     for count,entry in enumerate(subset,1):
         key=entry["id"]
         length=sizes[key]
-        output=wd/"scenes"/f"{count:03d}_{key}_{length}.mp4"
+        output=wd/"scenes"/f"{count:03d}_{key}_{length}_{preset}_{crf}.mp4"
         if key.startswith("intro_"):
             # Explicit four-stage intro: no project explanation before Zeno's
             # spoken reply; all sprites come from canonical repo PNGs.
@@ -323,7 +329,7 @@ def main():
             poster=wd/"stages"/f"intro_{idx}.png"
             if not poster.is_file():
                 v20.make_stage(idx,v20.OBSCURE,v20.ZENO,poster)
-            still_scene(poster,length,output)
+            still_scene(poster,length,output,preset,crf)
         elif key.startswith("outro_") and not key.startswith("outro_lead"):
             # The viewer-approved sign-holding Obscure subscribe page, with
             # actual spoken words replacing the temporary V19/V21 captions.
@@ -331,14 +337,14 @@ def main():
             if not poster.is_file():
                 v19.subscribe_page(entry["speaker"],entry["text"],poster,
                                    v19.SUBSCRIBE_ART,v19.ZENO_ART)
-            still_scene(poster,length,output)
+            still_scene(poster,length,output,preset,crf)
         else:
             caption=wd/"cards"/f"{key}.png"
             if not caption.is_file():
                 make_caption(entry,caption)
             start,old_length=cuts[key]
             scene_from_source(args.input,entry,start,old_length,length,
-                              output,caption)
+                              output,caption,preset,crf)
         outputs.append(output)
         if count%10==0 or count==len(subset):
             print(f"RENDERED {count}/{len(subset)}",flush=True)
