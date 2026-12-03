@@ -210,7 +210,41 @@ def make_caption(entry,path):
     canvas.save(path,optimize=True)
 
 
-def scene_from_source(video, entry, start, old, target, output, caption, preset, crf):
+def corrected_http_panel(source, workdir):
+    """Patch the upper HTTP close-up with the parameterized definition.
+
+    The old popup was baked into V21 using an early screenshot showing
+    fetch_news(). Source footage at 575s is the later multi-feed refactor.
+    Replace only the upper code image; retain the lower call and narration.
+    """
+    target = workdir / "http_fetch_news_arguments_v22.png"
+    if target.is_file() and target.stat().st_size > 3000:
+        return target
+    if not source.is_file():
+        raise FileNotFoundError(
+            f"Original screen recording is required for accurate HTTP patch: {source}"
+        )
+    target.parent.mkdir(parents=True, exist_ok=True)
+    original = workdir / "http_source_frame_575_v22.png"
+    v19.get_capture(source, 575.0, original)
+    screenshot = Image.open(original).convert("RGB")
+    # The source contains def fetch_news(feed_url, source_name) and the
+    # corresponding httpx request; maintain its original proportions.
+    snippet = screenshot.crop((355, 85, 1100, 230))
+    patch = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(patch)
+    # Match the existing V17 HTTP popup's upper source-image slot exactly.
+    x, y, width, height = 656, 303, 1034, 185
+    draw.rectangle((x, y, x + width - 1, y + height - 1), fill="#11121B")
+    scale = min(width / snippet.width, height / snippet.height)
+    rw, rh = round(snippet.width * scale), round(snippet.height * scale)
+    snippet = snippet.resize((rw, rh), Image.Resampling.LANCZOS)
+    patch.paste(snippet, (x + (width - rw)//2, y + (height - rh)//2))
+    patch.save(target, optimize=True)
+    return target
+
+
+def scene_from_source(video, entry, start, old, target, output, caption, preset, crf, http_patch=None):
     """Keep approved code footage, shorten/hold only inside a single cue."""
     if output.is_file() and output.stat().st_size>3000:
         return
@@ -219,10 +253,15 @@ def scene_from_source(video, entry, start, old, target, output, caption, preset,
         f"trim=end_frame={target},setpts=N/(30*TB)")
     args=["ffmpeg","-hide_banner","-loglevel","error","-y",
           "-ss",f"{start/FPS:.6f}","-i",video,
-          "-loop","1","-framerate","30","-i",caption,
-          "-filter_complex",
-          f"[0:v]{vf}[raw];[raw][1:v]overlay=0:0:format=auto,"
-          "format=yuv420p[v]",
+          "-loop","1","-framerate","30","-i",caption]
+    if http_patch is not None:
+        args += ["-loop","1","-framerate","30","-i",http_patch]
+        overlay=(f"[0:v]{vf}[raw];[raw][2:v]overlay=0:0:format=auto[fixed];"
+                 "[fixed][1:v]overlay=0:0:format=auto,format=yuv420p[v]")
+    else:
+        overlay=(f"[0:v]{vf}[raw];[raw][1:v]overlay=0:0:format=auto,"
+                 "format=yuv420p[v]")
+    args += ["-filter_complex",overlay,
           "-map","[v]","-an","-frames:v",str(target),"-r","30",
           "-c:v","libx264","-preset",preset,"-crf",str(crf),
           "-pix_fmt","yuv420p","-threads","2",output]
@@ -258,6 +297,8 @@ def main():
     ap.add_argument("--output",type=Path,default=DEFAULT_OUTPUT)
     ap.add_argument("--workdir",type=Path,default=None,
                     help="Render cache; defaults to a separate cache for HQ")
+    ap.add_argument("--source",type=Path,default=None,
+                    help="Original 60fps capture; required for corrected HTTP close-up")
     ap.add_argument("--high-quality",action="store_true",
                     help="Encode each source scene with CRF 17 / slow in a fresh cache")
     ap.add_argument("--check",action="store_true",
@@ -298,6 +339,8 @@ def main():
         print("PASS: all official voice clips and V21 cue boundaries found.")
         return
 
+    if not args.source or not args.source.is_file():
+        raise FileNotFoundError("Pass --source with original recording to fix the HTTP close-up")
     wd=(args.workdir or ROOT/"media"/"zeno_tech_scout"/
         ("official_final_hq_work" if args.high_quality else "official_final_work"))
     preset="slow" if args.high_quality else "veryfast"
@@ -316,12 +359,14 @@ def main():
         sizes[key]=math.ceil(len(wav_data)/BYTES_PER_FRAME)+pause
         decoded[key]=wav_data
 
+    http_patch=corrected_http_panel(args.source,wd/"cards")
     outputs=[]
     subset=entries[:args.max_scenes] if args.max_scenes>0 else entries
     for count,entry in enumerate(subset,1):
         key=entry["id"]
         length=sizes[key]
-        output=wd/"scenes"/f"{count:03d}_{key}_{length}_{preset}_{crf}.mp4"
+        version="_http_v22" if key in ("cue_14","cue_15") else ""
+        output=wd/"scenes"/f"{count:03d}_{key}_{length}_{preset}_{crf}{version}.mp4"
         if key.startswith("intro_"):
             # Explicit four-stage intro: no project explanation before Zeno's
             # spoken reply; all sprites come from canonical repo PNGs.
@@ -344,7 +389,8 @@ def main():
                 make_caption(entry,caption)
             start,old_length=cuts[key]
             scene_from_source(args.input,entry,start,old_length,length,
-                              output,caption,preset,crf)
+                              output,caption,preset,crf,
+                              http_patch=http_patch if key in ("cue_14","cue_15") else None)
         outputs.append(output)
         if count%10==0 or count==len(subset):
             print(f"RENDERED {count}/{len(subset)}",flush=True)
