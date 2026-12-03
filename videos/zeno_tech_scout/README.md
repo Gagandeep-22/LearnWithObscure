@@ -333,3 +333,24 @@ Start-Process ".\media\zeno_tech_scout\Zeno_Tech_Scout_V19_Review.mp4"
 For a **no-TTS preview** of both corrected panels plus the subscribe image, pass `--source ... --preview-only`. The prepared PNG previews are saved under `media/zeno_tech_scout/v19_polish_work`.
 
 **Verification:** Renderer code passed Python syntax compilation, and both source crops were extracted from the original recording and visually inspected; the exact missing `summary` field and `Relevant: True` are now visible in enlarged panels. A full V19 video master has **not** been rendered or end-to-end playback verified here because the user's completed V18 MP4 and cached revised voice files are only present on their computer. Ask for their output log/error and do not claim V19 is publication-ready before the final audio/video QA.
+
+## V20 — mascot-only opening until Zeno's Tech Scout reveal
+
+Use [render_v20_intro.py](render_v20_intro.py) as a post-edit after a completed V19 video. This **only** replaces the first 632 frames of video; it copies the existing audio track unchanged and keeps the entire rest of V19 (including the new Subscribe outro). Original approved assets `assets/characters/student_chibi.png` (Obscure) and `assets/characters/robot_mentor.png` (Zeno) are used, not freshly generated character art.
+
+- 00:00–00:06.067: Obscure asks about building an AI agent; show **only both mascots and his question**.
+- 00:06.067–00:12.767: when Zeno introduces Tech Scout, reveal the project's fetch → Gemini classify → Zeno's Brief flow.
+- 00:12.767–00:16.100: show how this helps choose stories for Zeno's Brief.
+- 00:16.100–00:21.067: highlight building the agent's Python brain, then return to existing coding walkthrough.
+
+Windows PowerShell:
+```powershell
+git pull origin main
+uv run --with pillow python videos/zeno_tech_scout/render_v20_intro.py `
+  --input media/zeno_tech_scout/Zeno_Tech_Scout_V19_Review.mp4 `
+  --output media/zeno_tech_scout/Zeno_Tech_Scout_V20_Review.mp4
+Start-Process ".\media\zeno_tech_scout\Zeno_Tech_Scout_V20_Review.mp4"
+```
+For static preview use `--preview-only` and inspect `media/zeno_tech_scout/v20_intro_work/intro_stage_0.png` and `intro_stage_1.png`. Renderer was syntax checked, original character visuals inspected, and FFmpeg tested against a 22-second 1080p/30fps sample with audio. Full creator V19 video is not available here; final rendering/playback must be done locally.
+
+**Voiceover status:** This V20 edit preserves the existing sound from V19; it **does not regenerate official voiceovers**. The recognized character voice choices are Obscure = Achird and Zeno Sensei = Leda. Some V18/V19 revised lines already use those Gemini TTS voice names; replacing remaining provisional original reference speech throughout the finished film is a separate complete narration replacement/re-timing and audio QC task. Avoid claiming the full V20 audio is already final.
