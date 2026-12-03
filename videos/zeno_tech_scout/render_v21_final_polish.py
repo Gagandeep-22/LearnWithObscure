@@ -87,7 +87,7 @@ def prepare(narration_dir: Path):
 
 def make_arguments_panel(source: Path, work: Path) -> Path:
     """Magnify ORIGINAL source screenshot; no invented code snippets."""
-    path = work / 'popup_feed_arguments_v21.png'
+    path = work / 'popup_feed_arguments_v21_no_underline.png'
     if path.is_file() and path.stat().st_size > 3000:
         return path
     work.mkdir(parents=True, exist_ok=True)
@@ -133,13 +133,6 @@ def make_arguments_panel(source: Path, work: Path) -> Path:
     zx = x+(w-zoom.width)//2
     zy = top+(bottom-top-zoom.height)//2
     pic.alpha_composite(zoom.convert('RGBA'), (zx,zy))
-    # Subtle underline under the real fetch_news(feed_url, source_name) call.
-    # The emphasis is on source pixels, not an artificial substitute.
-    call_y = zy + round((495-311)*ratio) + 8
-    if call_y < bottom-12:
-        draw = ImageDraw.Draw(pic)
-        draw.line((zx+60, call_y, min(zx+zoom.width-16,x+w-56), call_y),
-                  fill='#FF75AC', width=4)
     pic.save(path, optimize=True)
     return path
 
@@ -270,7 +263,7 @@ def main():
     p.add_argument('--source',type=Path,help='Original screen recording')
     p.add_argument('--output',type=Path,help='New V21_Review.mp4')
     p.add_argument('--workdir',type=Path,
-                   default=ROOT/'media'/'zeno_tech_scout'/'v21_final_work')
+                   default=ROOT/'media'/'zeno_tech_scout'/'v21_no_underline_work')
     p.add_argument('--v19-workdir',type=Path,
                    default=ROOT/'media'/'zeno_tech_scout'/'v19_polish_work')
     p.add_argument('--prepare-audio',action='store_true')
