@@ -96,7 +96,10 @@ def popup(src, idx, path, stills):
     d.text((x+34,y+19),title,font=font(29,True),fill='#352044')
     # Leave enough breathing room around a readable, genuinely recorded code/output crop.
     if idx in (14,15):
-        request=source_image(src,151.0,stills/'151_0.png').crop((355,129,875,330))
+        # Both crops must come from the post-refactor recording. The old
+        # 151s screenshot had def fetch_news() with no parameters, while
+        # the lower crop showed calls passing feed_url and source_name.
+        request=source_image(src,575.0,stills/'575_0.png').crop((355,85,1100,230))
         a_width=w-56
         a_height=185
         request=request.resize((a_width,a_height),Image.Resampling.LANCZOS)
@@ -124,7 +127,7 @@ def render_one(idx,row,source,input_video,output,offset,work):
     inp=['ffmpeg','-hide_banner','-loglevel','error','-y','-ss',f'{start:.6f}',
          '-i',input_video]
     if idx in POPUPS:
-        po=work/'popups'/f'{idx:03}.png'
+        po=work/'popups'/(f'{idx:03}_arguments_fixed_v22.png' if idx in (14,15) else f'{idx:03}.png')
         popup(source,idx,po,work/'stills')
         inp+=['-loop','1','-framerate','30','-i',po]
         flt=(f'[0:v]fps=30,trim=end_frame={n},setpts=N/(30*TB)[v0];'
@@ -203,7 +206,7 @@ def main():
     selected=(a.only if a.only else order)
     for i in selected:
         if i not in range(80):p.error(f'Invalid cue index {i}')
-        path=wd/'scenes'/f'{i:03d}.mp4'
+        path=wd/'scenes'/(f'{i:03d}_arguments_fixed_v22.mp4' if i in (14,15) else f'{i:03d}.mp4')
         render_one(i,rows[i],a.source,a.input,path,offsets[i],wd)
         print(f'RENDERED cue {i:02d} / 80',flush=True)
     if a.only:
@@ -222,7 +225,7 @@ def main():
              '-vf',f'fps=30,trim=end_frame={OUTRO_FRAMES},setpts=N/(30*TB)',
              '-frames:v',OUTRO_FRAMES,'-an','-c:v','libx264',
              '-preset','ultrafast','-crf','24','-r','30','-pix_fmt','yuv420p',outro])
-    seq=[intro]+[wd/'scenes'/f'{i:03d}.mp4' for i in order]+[outro]
+    seq=[intro]+[wd/'scenes'/(f'{i:03d}_arguments_fixed_v22.mp4' if i in (14,15) else f'{i:03d}.mp4') for i in order]+[outro]
     concat=wd/'video_segments.txt'
     concat.write_text(''.join("file '"+str(q.resolve()).replace("'","'\\''")+"'\n" for q in seq),encoding='utf-8')
     audio=make_audio(a.input,rows,order,offsets,wd)
