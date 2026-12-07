@@ -109,4 +109,6 @@ class ZenoCryptoBrief(ZenoDailyBrief):
                       color=PURPLE).move_to(at(0, -4.15))
         self.phase(.28, FadeIn(title), GrowFromCenter(future))
         self.phase(.74, GrowFromCenter(timeline), FadeIn(zeno))
-        self.phase(1, FadeIn(follow), FadeIn(caption(segment["caption"])))
+        # Keep the closing caption below the brand, with a visible vertical gap.
+        closing_caption = caption(segment["caption"]).move_to(at(0, -5.45))
+        self.phase(1, FadeIn(follow), FadeIn(closing_caption))
