@@ -22,7 +22,7 @@ from daily_brief import (
 
 def lock_icon(scale=1.0):
     shackle = Arc(radius=.71, start_angle=0, angle=PI, color=PURPLE,
-                  stroke_width=16).rotate(PI).shift(UP*.48)
+                  stroke_width=16).shift(UP*.30)
     body = RoundedRectangle(width=2.10, height=1.55, corner_radius=.20,
                             fill_color=WHITE, fill_opacity=1,
                             stroke_color=PURPLE, stroke_width=7).shift(DOWN*.48)
@@ -50,7 +50,7 @@ class ZenoCryptoBrief(ZenoDailyBrief):
             self.finish_beat()
 
     def hook_crypto(self, segment):
-        title = headline("AI FOUND A\\nWEAK SPOT?!", y=5.05, size=91,
+        title = headline("AI FOUND A\nWEAK SPOT?!", y=5.05, size=91,
                          height=2.0, color=PURPLE)
         zeno = sprite(3.8, -1.0, -.65, max_width=3.6)
         lock = lock_icon(.78).move_to(at(1.45, .4))
@@ -60,7 +60,7 @@ class ZenoCryptoBrief(ZenoDailyBrief):
         self.phase(1, Indicate(lock, color=PINK), FadeIn(caption(segment["caption"])))
 
     def discovery(self, segment):
-        title = headline("TWO AI LABS\\nONE WARNING", y=5.15,
+        title = headline("TWO AI LABS\nONE WARNING", y=5.15,
                          size=86, height=1.9, color=PURPLE)
         a = pill("OPENAI", color=PURPLE).scale(1.1).move_to(at(0, 2.1))
         plus = text("+", size=80, color=PINK).move_to(at(0, .75))
@@ -72,33 +72,33 @@ class ZenoCryptoBrief(ZenoDailyBrief):
         self.phase(1, FadeIn(date), FadeIn(caption(segment["caption"])))
 
     def explain_crypto(self, segment):
-        title = headline("THE MATH BEHIND\\nTHE DIGITAL LOCK", y=5.13,
+        title = headline("THE MATH BEHIND\nTHE DIGITAL LOCK", y=5.13,
                          size=76, height=2.0, color=PURPLE)
-        icon = lock_icon(1.2).move_to(at(0, 1.0))
+        icon = lock_icon(.87).move_to(at(0, 2.15))
         items = VGroup(
-            pill("PRIVATE MESSAGES", color=PURPLE).scale(.79).move_to(at(0, -1.5)),
-            pill("ONLINE TRANSACTIONS", color=PINK, ink=DARK).scale(.79).move_to(at(0, -2.85)),
+            pill("PRIVATE MESSAGES", color=PURPLE).scale(.79).move_to(at(0, .05)),
+            pill("ONLINE TRANSACTIONS", color=PINK, ink=DARK).scale(.79).move_to(at(0, -1.08)),
         )
-        zeno = sprite(1.7, -2.25, -3.68, max_width=1.75)
+        zeno = sprite(2.55, 0, -3.1, max_width=2.55)
         self.phase(.29, FadeIn(title), GrowFromCenter(icon))
         self.phase(.72, LaggedStart(*[FadeIn(x, shift=UP*.2) for x in items], lag_ratio=.25))
-        self.phase(1, FadeIn(zeno), FadeIn(caption(segment["caption"])))
+        self.phase(1, FadeIn(zeno), FadeIn(caption(segment["caption"]).move_to(at(0, -5.48))))
 
     def caveat(self, segment):
         title = headline("NOT A MASS HACK", y=5.2,
                          size=94, height=1.55, color=PURPLE)
-        icon = lock_icon(1.05).move_to(at(0, 1.1))
+        icon = lock_icon(.88).move_to(at(0, 2.22))
         safe = pill("NO GLOBAL BREACH CLAIM", color=PINK, ink=DARK).scale(.73)
-        safe.move_to(at(0, -1.65))
+        safe.move_to(at(0, -.10))
         qualifier = text("Not all encryption is broken", size=38,
-                         width=6.2, height=.75).move_to(at(0, -2.85))
-        zeno = sprite(1.65, -2.25, -3.7, max_width=1.65)
+                         width=6.2, height=.75).move_to(at(0, -1.20))
+        zeno = sprite(2.55, 0, -3.18, max_width=2.55)
         self.phase(.32, FadeIn(title), GrowFromCenter(icon))
         self.phase(.72, GrowFromCenter(safe), FadeIn(qualifier))
-        self.phase(1, FadeIn(zeno), FadeIn(caption(segment["caption"])))
+        self.phase(1, FadeIn(zeno), FadeIn(caption(segment["caption"]).move_to(at(0, -5.48))))
 
     def outro_crypto(self, segment):
-        title = headline("STRONGER LOCKS\\nARE COMING", y=5.12,
+        title = headline("STRONGER LOCKS\nARE COMING", y=5.12,
                          size=83, height=1.9, color=PURPLE)
         future = pill("POST-QUANTUM SECURITY", color=PURPLE).scale(.82)
         future.move_to(at(0, 2.15))
