@@ -1,0 +1,44 @@
+{
+  "date": "07 DEC 2026",
+  "id": "2026-12-07-ai-cryptography",
+  "source": "https://openai.com/index/joint-statement-recent-advances-cryptography/",
+  "secondary_source": "https://www.anthropic.com/news/joint-statement-cryptography",
+  "editorial_note": "Joint statement published 5 Dec 2026; OpenAI and Anthropic independently found mathematical weaknesses in some cryptography while testing unreleased models. They did not announce a practical break of all internet encryption, compromised user data, or that current post-quantum standards were broken. Their own systems' migration target is first half 2027.",
+  "segments": [
+    {
+      "visual": "hook",
+      "title": "DID AI FIND CRYPTO WEAKNESSES?",
+      "caption": "Some cryptography—not the whole internet.",
+      "speech": "Wait! Did AI just find weaknesses in the cryptography protecting parts of the internet?",
+      "seconds": 7
+    },
+    {
+      "visual": "discovery",
+      "title": "OPENAI + ANTHROPIC",
+      "caption": "Joint statement • December 5, 2026",
+      "speech": "OpenAI and Anthropic say their researchers independently found mathematical weaknesses while testing unreleased AI models.",
+      "seconds": 9
+    },
+    {
+      "visual": "explain",
+      "title": "WHY ENCRYPTION MATTERS",
+      "caption": "Encryption helps protect online information.",
+      "speech": "Cryptography helps protect private messages and online transactions. Think of it as the maths behind a digital lock!",
+      "seconds": 9
+    },
+    {
+      "visual": "caveat",
+      "title": "NOT A MASS HACK",
+      "caption": "No immediate public threat reported.",
+      "speech": "But don't panic! This does not mean everyone's messages were hacked, or that all encryption is broken.",
+      "seconds": 8
+    },
+    {
+      "visual": "outro",
+      "title": "STRONGER SECURITY AHEAD",
+      "caption": "Their own migration target: first half of 2027.",
+      "speech": "The companies are speeding up their move to post-quantum cryptography, aiming for the first half of twenty twenty-seven. Stay curious, stay secure! Zeno out!",
+      "seconds": 12
+    }
+  ]
+}
