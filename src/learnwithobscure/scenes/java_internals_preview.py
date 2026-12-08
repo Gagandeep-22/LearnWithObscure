@@ -31,33 +31,31 @@ VOICES = {"student": "Achird", "robot": "Leda"}
 # Each line is a separate clip, so visuals can be revised without re-recording
 # unrelated dialogue. Speech is not identical to the shorter caption.
 CUES = [
- ("hook-01", "student", "Okay, Java program finished. Let's press Run!",
-  "Obscure: Let's press Run."),
- ("hook-02", "student", "There it is! Hello, World. Easy!",
-  "Obscure: Hello, World!"),
- ("hook-03", "robot", "Quick question, Obscure. Does your computer's CPU actually understand Java?",
-  "Zeno Sensei: Does the CPU understand Java?"),
- ("hook-04", "student", "Well, my code just ran. So, yes?",
-  "Obscure: It ran... so yes?"),
- ("hook-05", "robot", "Not quite! The CPU executes machine instructions. It doesn't directly read Java source code.",
-  "Zeno Sensei: CPUs execute machine instructions."),
- ("hook-06", "student", "Then how did a line of Java become something the processor could execute?",
-  "Obscure: How does Java reach the CPU?"),
- ("hook-07", "robot", "Let's follow that one program, from the code editor to the machinery underneath.",
-  "Zeno Sensei: Follow the code!"),
- ("compile-01", "student", "We start with HelloWorld dot Java, right?",
-  "Obscure: Our source is HelloWorld.java."),
- ("compile-02", "robot", "Exactly. The Java compiler, javac, translates that source file into a class file containing JVM bytecode.",
-  "Zeno Sensei: javac produces .class bytecode."),
- ("compile-03", "student", "So the class file is machine code the CPU can run?",
-  "Obscure: Is bytecode CPU machine code?"),
- ("compile-04", "robot", "No. Bytecode is for the Java Virtual Machine. A compatible JVM loads it and executes it, using techniques such as interpretation and just-in-time compilation.",
-  "Zeno Sensei: Bytecode runs through the JVM."),
- ("compile-05", "student", "So there's another world between the code I write and the CPU!",
-  "Obscure: There's a whole world in between!"),
- ("compile-06", "robot", "There is. Next stop: inside the JVM. That's where the journey gets really interesting!",
-  "Zeno Sensei: Next stop — the JVM!"),
+ ("hook-01","student","Okay, Java program finished. Let's press Run!","Obscure: Let's press Run."),
+ ("hook-02","student","There it is! Hello, World. Easy!","Obscure: Hello, World!"),
+ ("hook-03","robot","Quick question, Obscure. Does your computer's CPU actually understand Java?","Zeno Sensei: Does the CPU understand Java?"),
+ ("hook-04","student","Well, my code just ran. So, yes?","Obscure: It ran... so yes?"),
+ ("hook-05","robot","Not quite! The CPU executes machine instructions. It doesn't directly read Java source code.","Zeno Sensei: CPUs execute machine instructions."),
+ ("hook-06","student","Then how did a line of Java become something the processor could execute?","Obscure: How does Java reach the CPU?"),
+ ("hook-06a","robot","Good question! For this example, javac compiles the Java source into bytecode. Then the Java Virtual Machine loads and executes it. Let's explore each step.","Zeno Sensei: Source, compiler, bytecode, JVM."),
+ ("hook-07","robot","First stop: the compiler. Let's see exactly what it creates.","Zeno Sensei: First stop: javac."),
+ ("compile-01","student","We start with HelloWorld dot Java, right?","Obscure: Our source is HelloWorld.java."),
+ ("compile-02","robot","Exactly. We run javac on the Java source file. It produces a class file containing Java Virtual Machine bytecode.","Zeno Sensei: javac produces a .class file."),
+ ("compile-02a","robot","But compilation isn't a simple word replacement. The compiler parses your code and checks rules such as syntax, types, and method calls.","Zeno Sensei: Parse and check the source."),
+ ("compile-02b","student","So if I pass the wrong type to a method, javac can stop with a compilation error?","Obscure: Type mistakes can stop compilation?"),
+ ("compile-02c","robot","Exactly! When compilation succeeds, HelloWorld dot class contains class information, constants, and bytecode instructions for methods. Not the original Java text.","Zeno Sensei: The class file stores JVM bytecode."),
+ ("compile-03","student","So is that class file machine code my AMD or Intel processor can execute directly?","Obscure: Can a CPU execute a .class file?"),
+ ("compile-04","robot","No. Those instructions are for the Java Virtual Machine, not a specific processor. The JVM runs them, for example by interpreting bytecode or compiling code just in time.","Zeno Sensei: Bytecode targets the JVM, not the CPU."),
+ ("compile-04a","student","Can we actually see the instructions the compiler generated?","Obscure: Can we see those instructions?"),
+ ("compile-04b","robot","Yes! The JDK tool javap, with its dash c option, displays a readable disassembly of the bytecode from a class file.","Zeno Sensei: javap -c shows bytecode."),
+ ("compile-04c","robot","First, getstatic retrieves the System dot out field, the output stream we'll print to.","getstatic: obtain System.out"),
+ ("compile-04d","robot","Next, ldc loads the Hello, World string constant onto the JVM's operand stack.","ldc: load the string constant"),
+ ("compile-04e","robot","Then invokevirtual calls println on that output stream and passes it the string.","invokevirtual: call println"),
+ ("compile-04f","robot","Finally, return ends the main method. Our one Java statement became multiple JVM instructions!","return: finish main"),
+ ("compile-05","student","Now I get it! The compiler checked my code and produced bytecode. The JVM, not javac, actually runs that bytecode.","Obscure: Compilation is not execution!"),
+ ("compile-06","robot","Exactly. Next, we'll go inside the JVM and see how those bytecode instructions get executed.","Zeno Sensei: Next stop: inside the JVM!"),
 ]
+
 CUE_MAP = {cue[0]: cue for cue in CUES}
 assert len(CUE_MAP) == len(CUES), "Dialogue cue IDs must be unique."
 
@@ -205,57 +203,83 @@ class JavaInternalsPreview(Scene):
         question.move_to(UP*.08)
         self.say("hook-05",FadeOut(code),FadeOut(filename),FadeIn(question))
         self.say("hook-06",Indicate(question,color=PINK))
+        journey=label("SOURCE  →  JAVAC  →  BYTECODE  →  JVM  →  CPU",
+                      29,color=PURPLE,width=8.6,height=.66).move_to(question)
+        self.say("hook-06a",ReplacementTransform(question,journey))
         self.say("hook-07",Circumscribe(editor,color=PINK,run_time=.65))
         self.clear_stage()
 
     def compiler(self):
-        heading = label("STEP 1  /  SOURCE TO BYTECODE",43,
-                        color=PURPLE,width=12.8,height=.68).move_to(UP*2.89)
-        sub = label("The compiler is the first translator.",27,
-                    color=DARK,bold=False).move_to(UP*2.25)
+        title=label("STEP 1 / SOURCE TO BYTECODE",42,color=PURPLE,
+                    width=12.8,height=.72).move_to(UP*2.90)
+        subtitle=label("What does javac actually do?",27,bold=False).move_to(UP*2.26)
+        source=VGroup(panel(3.48,1.60),label("HelloWorld.java",25,color=PURPLE,
+                      width=3.12)).move_to(LEFT*4.6+UP*.7)
+        javac=VGroup(panel(2.45,1.60,fill=PINK),label("javac",34)).move_to(UP*.7)
+        output=VGroup(panel(3.58,1.60),label("HelloWorld.class",24,color=PURPLE,
+                      width=3.25)).move_to(RIGHT*4.6+UP*.7)
+        a=Arrow(source.get_right(),javac.get_left(),buff=.18,color=PURPLE,
+                stroke_width=5)
+        b=Arrow(javac.get_right(),output.get_left(),buff=.18,color=PURPLE,
+                stroke_width=5)
+        obscure=mascot("student",1.95,-5.65,-1.63)
+        zeno=mascot("robot",1.95,5.65,-1.63)
+        self.say("compile-01",FadeIn(title),FadeIn(subtitle),FadeIn(source),
+                 FadeIn(obscure),FadeIn(zeno))
+        self.say("compile-02",GrowArrow(a),FadeIn(javac),
+                 GrowArrow(b),FadeIn(output))
+        checks=VGroup(panel(8.0,1.12),label(
+             "PARSE  →  TYPE CHECK  →  GENERATE BYTECODE",
+             26,color=PURPLE,width=7.55,height=.55)).move_to(DOWN*1.55)
+        self.say("compile-02a",FadeIn(checks,shift=UP*.1))
+        self.say("compile-02b",Indicate(javac,color=PURPLE))
+        contents=VGroup(panel(8.0,1.12),label(
+             "CLASS INFO  +  CONSTANTS  +  METHOD BYTECODE",
+             24,color=PURPLE,width=7.55,height=.55)).move_to(DOWN*1.55)
+        self.say("compile-02c",ReplacementTransform(checks,contents))
+        self.say("compile-03",Indicate(output,color=PINK))
+        difference=VGroup(panel(8.0,1.12),label(
+             "JVM BYTECODE  ≠  NATIVE CPU INSTRUCTIONS",
+             26,color=PURPLE,width=7.55,height=.55)).move_to(DOWN*1.55)
+        self.say("compile-04",ReplacementTransform(contents,difference))
+        self.say("compile-04a",Indicate(output,color=PINK))
+        self.clear_stage()
 
-        source_box = panel(3.55,1.65)
-        source_box.move_to(LEFT*4.6+UP*.65)
-        source_name = label("HelloWorld.java",26,color=PURPLE,width=3.2)
-        source_name.move_to(source_box)
-        source_group = VGroup(source_box,source_name)
-
-        javac_box = panel(2.55,1.65,fill=PINK)
-        javac_box.move_to(UP*.65)
-        javac_name = label("javac",36,width=2.2,color=DARK)
-        javac_name.move_to(javac_box)
-        javac_group = VGroup(javac_box,javac_name)
-
-        byte_box = panel(3.6,1.65)
-        byte_box.move_to(RIGHT*4.6+UP*.65)
-        byte_name = label("HelloWorld.class",25,color=PURPLE,width=3.4)
-        byte_name.move_to(byte_box)
-        byte_group = VGroup(byte_box,byte_name)
-
-        a = Arrow(source_box.get_right(),javac_box.get_left(),buff=.18,
-                  stroke_width=5,color=PURPLE)
-        b = Arrow(javac_box.get_right(),byte_box.get_left(),buff=.18,
-                  stroke_width=5,color=PURPLE)
-        obscure = mascot("student",2.0,-5.55,-1.72)
-        zeno = mascot("robot",2.0,5.58,-1.72)
-
-        self.say("compile-01",FadeIn(heading),FadeIn(sub),
-                 FadeIn(source_group),FadeIn(obscure),FadeIn(zeno))
-        self.say("compile-02",GrowArrow(a),FadeIn(javac_group),
-                 GrowArrow(b),FadeIn(byte_group))
-        self.say("compile-03",Indicate(byte_group,color=PINK))
-        byte_panel = panel(7.7,1.40,fill=WHITE)
-        byte_panel.move_to(DOWN*1.66)
-        bytes_txt = label("getstatic  •  ldc  •  invokevirtual  •  return",21,
-                          color=DARK,width=7.25,height=.45,bold=False)
-        bytes_txt.move_to(byte_panel)
-        byte_visual = VGroup(byte_panel,bytes_txt)
-        self.say("compile-04",FadeIn(byte_visual,shift=UP*.12))
-        self.say("compile-05",Indicate(byte_visual,color=PINK))
-        # One question answered; tease the next section without pretending we
-        # have already animated class loading, JIT or CPU execution.
-        future = label("NEXT  →  INSIDE THE JVM",40,
-                       color=PURPLE,width=8.5,height=.75)
-        future.move_to(DOWN*1.62)
-        self.say("compile-06",FadeOut(byte_visual),FadeIn(future))
+        # Human-readable disassembly example for the HelloWorld main method.
+        heading=label("OPEN THE CLASS FILE",40,color=PURPLE,
+                      width=11.5,height=.7).move_to(UP*2.91)
+        command=label("javap -c HelloWorld",30,color=DARK,
+                      font=CODE_FONT).move_to(UP*2.23)
+        frame=panel(10.25,3.47).move_to(UP*.24)
+        data=[
+          ("0: getstatic", "get System.out"),
+          ("3: ldc", 'load "Hello, World!"'),
+          ("5: invokevirtual", "call PrintStream.println"),
+          ("8: return", "end main"),
+        ]
+        rows=[]
+        for i,(instruction,plain) in enumerate(data):
+            left=label(instruction,28,color=PURPLE,font=CODE_FONT,width=4.65,height=.53)
+            right=label(plain,25,bold=False,width=4.55,height=.53)
+            left.move_to(LEFT*2.52)
+            right.move_to(RIGHT*2.42)
+            row=VGroup(left,right).move_to(UP*(1.42-i*.77))
+            rows.append(row)
+        rows_group=VGroup(*rows)
+        foot=label("Simplified main() disassembly; constant-pool indices omitted",
+                   20,bold=False,width=10.3,height=.43).move_to(DOWN*1.86)
+        obscure2=mascot("student",1.60,-5.8,-1.60)
+        zeno2=mascot("robot",1.60,5.8,-1.60)
+        self.say("compile-04b",FadeIn(heading),FadeIn(command),FadeIn(frame),
+                 FadeIn(rows_group),FadeIn(foot),FadeIn(obscure2),FadeIn(zeno2))
+        self.say("compile-04c",Indicate(rows[0],color=PINK,scale_factor=1.035))
+        self.say("compile-04d",Indicate(rows[1],color=PINK,scale_factor=1.035))
+        self.say("compile-04e",Indicate(rows[2],color=PINK,scale_factor=1.035))
+        self.say("compile-04f",Indicate(rows[3],color=PINK,scale_factor=1.035))
+        self.say("compile-05",Circumscribe(frame,color=PINK,run_time=.6))
+        next_scene=VGroup(panel(9.55,1.10,fill=PINK,stroke=PINK),
+                         label("NEXT  →  INSIDE THE JVM",
+                               34,color=DARK,width=8.8)).move_to(UP*.25)
+        self.say("compile-06",FadeOut(rows_group),FadeOut(foot),
+                 FadeOut(command),FadeIn(next_scene))
         self.wait(.5)
