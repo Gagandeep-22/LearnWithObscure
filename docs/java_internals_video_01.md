@@ -1,0 +1,87 @@
+# How Java Actually Works — video 01
+
+Status: **First reviewable animation section committed (not yet rendered or visually verified).**
+Scope: the Run-button mystery and Java source → javac → class bytecode.
+Target eventual episode: ~9–11 minutes, 16:9; do not mistake this opening preview for the completed video.
+
+## Render an API-free, silent first look
+
+From the repository root in **VS Code PowerShell** (automatic Git sync is already configured):
+
+~~~powershell
+$env:LWO_DISABLE_VOICEOVER = "1"
+uv run --env-file .env manim --disable_caching -pql -o JavaInternalsPreview_silent.mp4 src/learnwithobscure/scenes/java_internals_preview.py JavaInternalsPreview
+Remove-Item Env:LWO_DISABLE_VOICEOVER
+~~~
+
+Manim's low-quality output is a layout and motion review, not the upload master.
+To review at higher resolution use -pqh instead of -pql (still silent).
+
+## Generate matching dialogue and render with narration
+
+~~~powershell
+uv run --env-file .env python scripts/prepare_java_internals_audio.py
+~~~
+
+The voice preparation has 13 distinct lines. Its default max is 8 new clips
+per call and it waits at least 22 seconds between API requests. **Run it
+again** to generate any remaining clips. It caches per spoken line, so
+caption/layout changes will not consume TTS requests.
+
+Then render:
+
+~~~powershell
+uv run --env-file .env manim --disable_caching -pqh -o JavaInternalsPreview_with_audio.mp4 src/learnwithobscure/scenes/java_internals_preview.py JavaInternalsPreview
+~~~
+
+If you get a Windows PermissionError combining the MP4, close your video player
+or change the output filename. Never put Gemini keys in Git.
+
+## Story coverage
+
+| Beat | The question | On-screen action |
+| --- | --- | --- |
+| 1 | What happens when Obscure clicks Run? | Java file and code editor; Run button; Hello, World console |
+| 2 | Does the CPU understand Java? | Zeno challenges that assumption; CPU vs. source |
+| 3 | What translates a Java file? | javac transforms a source file into a .class file |
+| 4 | Is bytecode the CPU's machine code? | No: the class file holds JVM bytecode |
+| 5 | What comes next? | A transition to loading and executing bytecode in the JVM |
+
+**Accuracy guardrails:** The IDE's Run button may invoke a build or use
+precompiled class files; the animation uses a freshly compiled toy example.
+javac usually turns Java source into bytecode, not native CPU instructions.
+Bytecode is not the CPU instruction set. The JVM may interpret or JIT-compile
+code; exactly when and how depends on its implementation and runtime state.
+Java's platform compatibility also depends on compatible runtime APIs/versions.
+
+Sources:
+- Java Virtual Machine Specification: https://docs.oracle.com/javase/specs/jvms/se25/html/index.html
+- Loading, linking and initializing: https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-5.html
+- Tiered compilation overview: https://devblogs.microsoft.com/java/how-tiered-compilation-works-in-openjdk/
+
+## Production constraints
+
+- Use the **original unchanged** assets/characters/student_chibi.png and robot_mentor.png. Do not use approximations or redesign the characters.
+- Keep 16:9 and the channel's lavender, purple, pink palette.
+- Obscure = youthful masculine Achird; Zeno = youthful feminine Leda.
+- Captions are concise, distinct from full spoken text, with speaker labels.
+- Each line is separately cached; animation holds until its actual audio clip finishes.
+- Keep the original Tech Scout and Zeno Shorts code untouched.
+- Avoid visual/audio claims of completion until the rendered preview is watched.
+
+## Next planned chapters (not yet implemented)
+
+1. Enter the JVM: loading, linking, verification and initialization — clarify their order and that resolution can be lazy.
+2. Execute bytecode: interpreter and HotSpot's adaptive/tiered JIT.
+3. CPU executes native code; differentiate the JVM and operating system's roles.
+4. Why one .class file can run on compatible JVMs across platforms.
+5. Return to Obscure's desk for an explanation in his own words; tease memory and garbage collection for a later dedicated video.
+
+## Review checklist
+
+- [ ] Silent 16:9 preview rendered with canonical character artwork
+- [ ] Check code legibility, caption safe areas, no character overlaps
+- [ ] Listen to real Achird/Leda audio and verify per-line reveal timing
+- [ ] Check transitions for reappearing/deleted objects
+- [ ] Build and review the remaining chapters
+- [ ] Produce full high-quality export and check end to end
