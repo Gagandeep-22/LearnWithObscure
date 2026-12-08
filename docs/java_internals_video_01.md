@@ -1,7 +1,7 @@
 # How Java Actually Works — video 01
 
-Status: **First reviewable animation section committed (not yet rendered or visually verified).**
-Scope: the Run-button mystery and Java source → javac → class bytecode.
+Status: **Revised Java compiler and bytecode explanation committed (not yet rerendered or visually verified).**
+Scope: the Run-button mystery; how javac checks source and builds the class file; a readable `javap -c` bytecode walk-through; and the transition to the JVM.
 Target eventual episode: ~9–11 minutes, 16:9; do not mistake this opening preview for the completed video.
 
 ## Render an API-free, silent first look
@@ -23,7 +23,7 @@ To review at higher resolution use -pqh instead of -pql (still silent).
 uv run --env-file .env python scripts/prepare_java_internals_audio.py
 ~~~
 
-The voice preparation has 13 distinct lines. Its default max is 8 new clips
+The revised voice preparation has 23 distinct dialogue cues. Its default max is 8 new clips
 per call and it waits at least 22 seconds between API requests. **Run it
 again** to generate any remaining clips. It caches per spoken line, so
 caption/layout changes will not consume TTS requests.
@@ -43,9 +43,10 @@ or change the output filename. Never put Gemini keys in Git.
 | --- | --- | --- |
 | 1 | What happens when Obscure clicks Run? | Java file and code editor; Run button; Hello, World console |
 | 2 | Does the CPU understand Java? | Zeno challenges that assumption; CPU vs. source |
-| 3 | What translates a Java file? | javac transforms a source file into a .class file |
-| 4 | Is bytecode the CPU's machine code? | No: the class file holds JVM bytecode |
-| 5 | What comes next? | A transition to loading and executing bytecode in the JVM |
+| 3 | What does javac do besides translation? | Parse the source, check syntax and types, then generate class metadata, constants and method bytecode |
+| 4 | Is bytecode the CPU's machine code? | No: the class file holds JVM bytecode, not processor-native instructions |
+| 5 | Can we see the output? | `javap -c HelloWorld` shows main-method instructions: `getstatic`, `ldc`, `invokevirtual`, `return` |
+| 6 | What comes next? | A transition to loading and executing bytecode in the JVM |
 
 **Accuracy guardrails:** The IDE's Run button may invoke a build or use
 precompiled class files; the animation uses a freshly compiled toy example.
@@ -56,6 +57,7 @@ Java's platform compatibility also depends on compatible runtime APIs/versions.
 
 Sources:
 - Java Virtual Machine Specification: https://docs.oracle.com/javase/specs/jvms/se25/html/index.html
+- javap tool documentation: https://docs.oracle.com/en/java/javase/25/docs/specs/man/javap.html
 - Loading, linking and initializing: https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-5.html
 - Tiered compilation overview: https://devblogs.microsoft.com/java/how-tiered-compilation-works-in-openjdk/
 
@@ -80,6 +82,8 @@ Sources:
 ## Review checklist
 
 - [ ] Silent 16:9 preview rendered with canonical character artwork
+- [ ] Check compiler check-stage label, class-file description and bytecode disassembly for readability
+- [ ] Confirm every Obscure question has a timely, complete Zeno reply
 - [ ] Check code legibility, caption safe areas, no character overlaps
 - [ ] Listen to real Achird/Leda audio and verify per-line reveal timing
 - [ ] Check transitions for reappearing/deleted objects
