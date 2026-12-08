@@ -69,7 +69,7 @@ class ZenoRobotecBrief(ZenoDailyBrief):
             self.finish_beat()
 
     def hook_robot(self, segment):
-        title = headline("ROBOTS TRAIN\\nIN VIRTUAL WORLDS?!",
+        title = headline("ROBOTS TRAIN\nIN VIRTUAL WORLDS?!",
                          y=5.1, size=82, height=2.0, color=PURPLE)
         bot = robot_symbol().scale(1.08).move_to(at(1.1, 1.1))
         sim = VGroup(*[
@@ -83,7 +83,7 @@ class ZenoRobotecBrief(ZenoDailyBrief):
         ])
         zeno = sprite(3.15, -1.8, -2.4, max_width=3.0)
         self.phase(.33, FadeIn(title), Create(sim), FadeIn(zeno))
-        self.phase(.72, GrowFromCenter(bot), bot.animate.shift(UP*.18))
+        self.phase(.72, GrowFromCenter(bot))
         self.phase(1, FadeIn(caption(segment["caption"]).move_to(at(0,-5.52))))
 
     def deal_robot(self, segment):
@@ -100,7 +100,7 @@ class ZenoRobotecBrief(ZenoDailyBrief):
         self.phase(1, FadeIn(caption(segment["caption"]).move_to(at(0,-5.52))))
 
     def warehouse(self, segment):
-        title = headline("TEST ROBOTS\\nBEFORE DEPLOYMENT", y=5.2,
+        title = headline("TEST ROBOTS\nBEFORE DEPLOYMENT", y=5.2,
                          size=77, height=1.9, color=PURPLE)
         photo = framed_image("warehouse_robot.jpg", y=1.1, source="AMD / Robotec.ai")
         if photo is None:
@@ -124,7 +124,7 @@ class ZenoRobotecBrief(ZenoDailyBrief):
         self.phase(1,FadeIn(caption(segment["caption"]).move_to(at(0,-5.52))))
 
     def bridge(self, segment):
-        title=headline("VIRTUAL TESTS\\nREAL-WORLD ROBOTS",y=5.2,
+        title=headline("VIRTUAL TESTS\nREAL-WORLD ROBOTS",y=5.2,
                        size=76,height=2.0,color=PURPLE)
         photo=framed_image("robotec_simulation.jpg",y=1.2,source="Robotec.ai")
         if photo is None:
@@ -142,7 +142,7 @@ class ZenoRobotecBrief(ZenoDailyBrief):
         self.phase(1,FadeIn(caption(segment["caption"]).move_to(at(0,-5.52))))
 
     def outro_robot(self,segment):
-        title=headline("WOULD YOU TRUST\\nA ROBOT?",y=5.15,
+        title=headline("WOULD YOU TRUST\nA ROBOT?",y=5.15,
                        size=88,height=2.0,color=PURPLE)
         zeno=sprite(4.0,0,.25,max_width=3.8)
         question=pill("COMMENT BELOW",color=PINK,ink=DARK).move_to(at(0,-2.8))
