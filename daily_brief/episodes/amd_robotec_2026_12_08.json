@@ -1,0 +1,44 @@
+{
+  "id": "2026-12-08-amd-robotec-physical-ai",
+  "date": "08 DEC 2026",
+  "source": "https://newsroom.amd.com/news/amd-deal-advances-physical-ai-robotics-simulation/",
+  "secondary_source": "https://www.amd.com/en/blogs/2025/advancing-robotics-simulations-with-robotec-ai-and-amd-silo-ai-.html",
+  "editorial_note": "AMD announced on December 7, 2026 it acquired Robotec.ai. This is a robotics simulation acquisition, not an announcement that AMD robots are already trained or deployed. Images from AMD and Robotec.ai should be individually cleared for use and credited; optional downloaded files can be omitted.",
+  "segments": [
+    {
+      "visual": "hook",
+      "title": "ROBOTS TRAIN IN VIRTUAL WORLDS?",
+      "caption": "A virtual test before the real world.",
+      "speech": "Wait! What if robots could practice in a virtual world before entering the real one?",
+      "seconds": 8
+    },
+    {
+      "visual": "deal",
+      "title": "AMD + ROBOTEC.AI",
+      "caption": "Acquisition announced December 7, 2026.",
+      "speech": "AMD just acquired Robotec dot A I, a company that specializes in robotics simulation.",
+      "seconds": 8
+    },
+    {
+      "visual": "warehouse",
+      "title": "PRACTICE WITHOUT THE RISK",
+      "caption": "Test navigation, sensors and unexpected obstacles.",
+      "speech": "Imagine a warehouse robot learning to navigate shelves. Engineers can test its sensors and tricky situations in simulation, without risking real equipment.",
+      "seconds": 12
+    },
+    {
+      "visual": "bridge",
+      "title": "FROM SIMULATION TO REALITY",
+      "caption": "Virtual testing supports real-world development.",
+      "speech": "They can spot failures, improve the software, and then move toward testing in the real world. That's part of physical A I!",
+      "seconds": 11
+    },
+    {
+      "visual": "outro",
+      "title": "WOULD YOU TRUST IT?",
+      "caption": "Would you trust a robot tested in a virtual world?",
+      "speech": "Would you trust a robot tested in a virtual world? Tell us below! This is Zeno Sensei, and you've just learned something new!",
+      "seconds": 11
+    }
+  ]
+}
