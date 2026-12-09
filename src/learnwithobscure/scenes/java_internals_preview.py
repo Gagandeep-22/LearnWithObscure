@@ -77,7 +77,7 @@ CUES.extend([
 ])
 
 
-CUE_MAP = {cue[0]}: cue for cue in CUES}
+CUE_MAP = {cue[0]: cue for cue in CUES}
 assert len(CUE_MAP) == len(CUES), "Dialogue cue IDs must be unique."
 
 
