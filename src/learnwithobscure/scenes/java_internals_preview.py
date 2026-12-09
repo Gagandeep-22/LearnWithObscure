@@ -370,11 +370,12 @@ class JavaInternalsPreview(Scene):
                          bold=False).move_to(UP*2.26)
         source = file_diagram("HelloWorld.java","HUMAN-READABLE",-4.55,"java")
         compiler_shell = panel(2.38,1.70,fill="#FCE1ED",stroke=PINK)
-        compiler_name = label("javac",33,color=PURPLE,width=2.0).move_to(UP*.78)
-        compiler_type = label("COMPILER",19,color=DARK,
-                              height=.32).move_to(UP*.22)
+        compiler_shell.move_to(UP*.66)
+        compiler_name = label("javac",33,color=PURPLE,width=2.0)
+        compiler_name.move_to(compiler_shell.get_center()+UP*.18)
+        compiler_type = label("COMPILER",19,color=DARK,height=.32)
+        compiler_type.move_to(compiler_shell.get_center()+DOWN*.34)
         javac = VGroup(compiler_shell,compiler_name,compiler_type)
-        javac.move_to(UP*.66)
         output = file_diagram("HelloWorld.class","JVM BYTECODE",4.55,"class")
         a = Arrow(source.get_right(),javac.get_left(),buff=.13,color=PURPLE,
                   stroke_width=5)
