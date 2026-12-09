@@ -126,6 +126,15 @@ def mascot(name, height, x, y):
 
 
 
+
+def framed_label(value, width, height, fill=WHITE, stroke=PURPLE,
+                 size=22, ink=PURPLE):
+    shell = panel(width, height, fill=fill, stroke=stroke)
+    words = label(value, size, color=ink, width=width-.32,
+                  height=height-.20)
+    words.move_to(shell)
+    return VGroup(shell, words)
+
 def progress_strip(active):
     """Compact channel-colored journey, safely above the fixed caption zone."""
     steps = ("SOURCE", "JAVAC", "BYTECODE", "JVM", "EXECUTION")
@@ -404,19 +413,16 @@ class JavaInternalsPreview(Scene):
 
         # Class-file content is structured data + method instructions.
         contents = VGroup(*[
-            VGroup(panel(2.55,.77,fill="#FAF2FC"),
-                   label(part,22,color=PURPLE,width=2.25,height=.45))
+            framed_label(part,2.55,.77,fill="#FAF2FC",size=22)
             for part in ("CLASS INFO","CONSTANT POOL","BYTECODE")
         ]).arrange(RIGHT,buff=.17).move_to(DOWN*1.55)
         self.say("compile-02c",ReplacementTransform(checks,contents),
                  Indicate(output,color=PINK),animation_seconds=1.85)
         self.say("compile-03",Indicate(output,color=PINK),
                  animation_seconds=1.25)
-        difference = VGroup(
-            panel(8.05,.84,fill="#FCE1ED",stroke=PINK),
-            label("JVM BYTECODE  ≠  NATIVE CPU INSTRUCTIONS",24,
-                  color=PURPLE,width=7.6,height=.49)
-        ).move_to(DOWN*1.55)
+        difference = framed_label("JVM BYTECODE  ≠  NATIVE CPU INSTRUCTIONS",
+                                  8.05,.84,fill="#FCE1ED",stroke=PINK,size=24
+                                  ).move_to(DOWN*1.55)
         self.say("compile-04",ReplacementTransform(contents,difference),
                  animation_seconds=1.8)
         self.say("compile-04a",Indicate(difference,color=PINK))
@@ -477,9 +483,9 @@ class JavaInternalsPreview(Scene):
         highlight,stack = next_box,state
         self.say("compile-05",Circumscribe(terminal,color=PINK,
                                           run_time=.65))
-        teaser = VGroup(panel(9.35,.93,fill="#FCE1ED",stroke=PINK),
-                        label("NEXT / INSIDE THE JVM",31,color=PURPLE,
-                              width=8.6,height=.48)).move_to(UP*.22)
+        teaser = framed_label("NEXT / INSIDE THE JVM",9.35,.93,
+                              fill="#FCE1ED",stroke=PINK,size=31
+                              ).move_to(UP*.22)
         self.say("compile-06",FadeOut(code_list),FadeOut(highlight),
                  FadeOut(terminal),FadeOut(stack),FadeOut(command),
                  FadeIn(teaser),animation_seconds=1.45)
@@ -535,8 +541,7 @@ class JavaInternalsPreview(Scene):
                  animation_seconds=2.1)
         self.say("jvm-03",Indicate(loader,color=PINK))
         extra_classes = VGroup(*[
-            VGroup(panel(1.54,.62,fill="#F4E5FC"),
-                   label(name,19,color=PURPLE,width=1.3,height=.34))
+            framed_label(name,1.54,.62,fill="#F4E5FC",size=19)
             for name in ("String","PrintStream","...")
         ]).arrange(RIGHT,buff=.16).move_to(DOWN*1.70)
         self.say("jvm-04",LaggedStart(
@@ -556,10 +561,9 @@ class JavaInternalsPreview(Scene):
         self.say("jvm-05",FadeIn(h),FadeIn(sub),FadeIn(verify),
                  FadeIn(obscure),FadeIn(zeno))
         self.say("jvm-06",Indicate(verify,color=PINK))
-        separate_checks = VGroup(panel(9.2,.78,fill="#FAF2FC"),
-                                  label("javac checks SOURCE  /  JVM checks BYTECODE",
-                                        24,color=PURPLE,width=8.65,height=.43)
-                                  ).move_to(DOWN*1.68)
+        separate_checks = framed_label(
+            "javac checks SOURCE  /  JVM checks BYTECODE",
+            9.2,.78,fill="#FAF2FC",size=24).move_to(DOWN*1.68)
         self.say("jvm-07",FadeIn(separate_checks,shift=UP*.10))
         self.say("jvm-08",FadeIn(prepare,shift=UP*.10))
         self.say("jvm-09",Indicate(prepare,color=PINK))
@@ -585,12 +589,11 @@ class JavaInternalsPreview(Scene):
         memory_header = label("STATIC FIELD SLOT",24,color=PURPLE,
                               width=3.97,height=.38)
         memory_header.move_to(memory_shell.get_top()+DOWN*.39)
-        before = VGroup(panel(3.25,.63,fill=WHITE),
-                        label("lives = 0",30,color=PURPLE,width=2.95,
-                              height=.41)).move_to(RIGHT*2.64+UP*.26)
-        after = VGroup(panel(3.25,.63,fill="#FCE1ED",stroke=PINK),
-                       label("lives = 3",30,color=PURPLE,width=2.95,
-                             height=.41)).move_to(RIGHT*2.64+UP*.26)
+        before = framed_label("lives = 0",3.25,.63,fill=WHITE,
+                              size=30).move_to(RIGHT*2.64+UP*.26)
+        after = framed_label("lives = 3",3.25,.63,
+                             fill="#FCE1ED",stroke=PINK,
+                             size=30).move_to(RIGHT*2.64+UP*.26)
         before_caption = label("PREPARATION",21,color=PURPLE,
                                height=.40).move_to(RIGHT*2.64+DOWN*.40)
         after_caption = label("INITIALIZATION",21,color=PURPLE,
@@ -621,9 +624,9 @@ class JavaInternalsPreview(Scene):
                          width=4.03,fill="#FCE7F1",icon="verify")
         arrow = Arrow(symbolic.get_right(),target.get_left(),
                       color=PURPLE,buff=.15,stroke_width=5)
-        note = VGroup(panel(8.70,.77,fill="#FAF2FC"),
-                      label("May resolve eagerly or when first used",
-                            24,color=PURPLE,width=8.0,height=.43)).move_to(DOWN*1.72)
+        note = framed_label("May resolve eagerly or when first used",
+                            8.70,.77,fill="#FAF2FC",size=24
+                            ).move_to(DOWN*1.72)
         obscure = mascot("student",1.70,-5.70,-1.62)
         zeno = mascot("robot",1.70,5.70,-1.62)
         self.say("jvm-12",FadeIn(h),FadeIn(sub),FadeIn(symbolic),
@@ -644,9 +647,9 @@ class JavaInternalsPreview(Scene):
                        color=PURPLE,buff=.16,stroke_width=4)
         arrow2 = Arrow(linked.get_right(),initialized.get_left(),
                        color=PURPLE,buff=.16,stroke_width=4)
-        main = VGroup(panel(5.35,.89,fill=PINK,stroke=PINK),
-                      label("MAIN METHOD BEGINS",27,color=DARK,
-                            width=4.95,height=.49)).move_to(DOWN*1.70)
+        main = framed_label("MAIN METHOD BEGINS",5.35,.89,
+                            fill=PINK,stroke=PINK,size=27,ink=DARK
+                            ).move_to(DOWN*1.70)
         obscure = mascot("student",1.70,-5.70,-1.61)
         zeno = mascot("robot",1.70,5.70,-1.61)
         self.say("jvm-13",FadeIn(h),FadeIn(sub),FadeIn(loaded),
