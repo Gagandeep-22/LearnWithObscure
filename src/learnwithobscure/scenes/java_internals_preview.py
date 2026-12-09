@@ -56,7 +56,28 @@ CUES = [
  ("compile-06","robot","Exactly. Next, we'll go inside the JVM and see how those bytecode instructions get executed.","Zeno Sensei: Next stop: inside the JVM!"),
 ]
 
-CUE_MAP = {cue[0]: cue for cue in CUES}
+
+# Continue with a self-contained third chapter. Previous dialogue stays unchanged,
+# and its generated WAV files remain reusable.
+CUES.extend([
+ ("jvm-01","student","Okay, we have HelloWorld dot class. Does the JVM run it immediately?","Obscure: Does the JVM run it right away?"),
+ ("jvm-02","robot","Not immediately. A class loader locates the class bytes and defines the class inside the JVM. Now the runtime can work with its metadata and bytecode.","Zeno Sensei: A class loader defines the class."),
+ ("jvm-03","student","Does that mean it loads every class in the whole application before starting?","Obscure: Does it load every class?"),
+ ("jvm-04","robot","Not necessarily. Other classes can be loaded when they're needed, including during verification or while the program is running.","Zeno Sensei: Classes can be loaded on demand."),
+ ("jvm-05","robot","After loading comes linking. One part is verification. The JVM checks whether the bytecode obeys its rules, including valid types and correct use of its operand stack.","Zeno Sensei: Verification checks bytecode rules."),
+ ("jvm-06","student","Wait. Didn't javac already check my types when I compiled the source?","Obscure: Didn't javac check types?"),
+ ("jvm-07","robot","It did check the Java source. But the JVM might receive class files compiled elsewhere. Bytecode verification is a separate check, and it doesn't guarantee the program has no logical bugs.","Zeno Sensei: Source checks and bytecode checks differ."),
+ ("jvm-08","robot","Linking also includes preparation. For an ordinary static integer field, preparation gives it the default value, zero, before its Java initializer runs.","Zeno Sensei: Preparation sets default values."),
+ ("jvm-09","student","So, suppose a class declares static int lives equals three. Why would lives start at zero?","Obscure: Why zero before three?"),
+ ("jvm-10","robot","In this separate example, preparation gives lives zero. Later, when that class initializes, its field initializer assigns three. Our HelloWorld class doesn't declare this field.","Zeno Sensei: Preparation: 0. Initialization: 3."),
+ ("jvm-11","student","And method calls refer to other classes. When does the JVM figure out what those references mean?","Obscure: When are references resolved?"),
+ ("jvm-12","robot","That's resolution. The JVM can turn symbolic names into runtime references as they're needed. Some references may be resolved lazily, so this isn't always one strict step before initialization.","Zeno Sensei: Resolution can happen later."),
+ ("jvm-13","student","Got it. For our program, the JVM loads, links, and initializes the entry class before calling main?","Obscure: Then main can begin?"),
+ ("jvm-14","robot","Exactly! Once the entry class is ready, main begins. Next we'll follow those bytecode instructions through interpretation and just-in-time compilation.","Zeno Sensei: Next, the execution engine!"),
+])
+
+
+CUE_MAP = {cue[0]}: cue for cue in CUES}
 assert len(CUE_MAP) == len(CUES), "Dialogue cue IDs must be unique."
 
 
@@ -112,6 +133,7 @@ class JavaInternalsPreview(Scene):
         self.current_caption = None
         self.opening()
         self.compiler()
+        self.jvm_loading()
 
     def caption_for(self, cue):
         _, speaker, _, short = cue
@@ -283,3 +305,126 @@ class JavaInternalsPreview(Scene):
         self.say("compile-06",FadeOut(rows_group),FadeOut(foot),
                  FadeOut(command),FadeIn(next_scene))
         self.wait(.5)
+
+    def jvm_loading(self):
+        """The JVM's startup phases, in four readable narrated tableaux.
+
+        This is a conceptual sequence, not a promise that resolution always
+        precedes initialization. Resolution is explicitly shown as flexible.
+        """
+        self.clear_stage()
+
+        def title_line(top, sub):
+            h = label(top, 43, color=PURPLE, width=12.3, height=.70)
+            h.move_to(UP*2.91)
+            s = label(sub, 25, color=DARK, width=11.8, height=.50, bold=False)
+            s.move_to(UP*2.28)
+            return h, s
+
+        def card(main, detail, x, y=.55, width=3.10, fill=WHITE):
+            shell = panel(width, 1.80, fill=fill)
+            head = label(main, 26, color=PURPLE, width=width-.32, height=.43)
+            head.move_to(shell.get_top()+DOWN*.48)
+            body = label(detail, 22, color=DARK, width=width-.32,
+                         height=.75, bold=False)
+            body.move_to(shell.get_center()+DOWN*.36)
+            return VGroup(shell, head, body).move_to(RIGHT*x+UP*y)
+
+        # 1 — The loader creates a usable class definition from class bytes.
+        h, sub = title_line("STEP 2 / ENTER THE JVM", "Loading comes before execution")
+        file_card = card("CLASS FILE", "HelloWorld.class", -3.65)
+        loader_card = card("CLASS LOADER", "find and define", 0, fill="#F8E3F0")
+        defined_card = card("JVM CLASS", "metadata + code", 3.65)
+        left_arrow = Arrow(file_card.get_right(), loader_card.get_left(),
+                           color=PURPLE, buff=.15, stroke_width=4)
+        right_arrow = Arrow(loader_card.get_right(), defined_card.get_left(),
+                            color=PURPLE, buff=.15, stroke_width=4)
+        obscure = mascot("student", 1.74, -5.65, -1.65)
+        zeno = mascot("robot", 1.74, 5.65, -1.65)
+        self.say("jvm-01", FadeIn(h), FadeIn(sub), FadeIn(file_card),
+                 FadeIn(obscure), FadeIn(zeno))
+        self.say("jvm-02", GrowArrow(left_arrow), FadeIn(loader_card),
+                 GrowArrow(right_arrow), FadeIn(defined_card))
+        self.say("jvm-03", Indicate(loader_card, color=PINK))
+        load_note = VGroup(panel(7.4,.72,fill="#F8E3F0"),
+                           label("MORE CLASSES MAY LOAD LATER",23,color=PURPLE,
+                                 width=6.9,height=.35)).move_to(DOWN*1.72)
+        self.say("jvm-04", FadeIn(load_note, shift=UP*.10))
+
+        # 2 — Link: bytecode verification and preparation. A *separate* class
+        # with a non-final static field demonstrates 0 before its initializer.
+        self.clear_stage()
+        h, sub = title_line("STEP 3 / LINK THE CLASS", "Verification + preparation; resolution timing may vary")
+        verify = card("VERIFY", "types + stack rules", -2.35, .48, width=4.3)
+        prepare = card("PREPARE", "static int lives = 3;\ndefault value: 0", 2.35,
+                       .48, width=4.3, fill="#FCE7F1")
+        obscure = mascot("student",1.70,-5.70,-1.61)
+        zeno = mascot("robot",1.70,5.70,-1.61)
+        self.say("jvm-05", FadeIn(h), FadeIn(sub), FadeIn(verify),
+                 FadeIn(obscure), FadeIn(zeno))
+        self.say("jvm-06", Indicate(verify,color=PINK))
+        distinction = VGroup(panel(9.4,.74),
+                             label("javac: SOURCE   |   JVM: BYTECODE",
+                                   23,color=PURPLE,width=8.8,height=.40)).move_to(DOWN*1.74)
+        self.say("jvm-07", FadeIn(distinction,shift=UP*.12))
+        self.say("jvm-08", FadeIn(prepare,shift=UP*.16))
+        self.say("jvm-09", Indicate(prepare,color=PINK))
+
+        # 3 — Class initialization, distinct from allocating defaults.
+        self.clear_stage()
+        h, sub = title_line("STEP 4 / INITIALIZE", "Illustrative example — not a field in HelloWorld")
+        before = card("PREPARATION", "static int lives\ndefault: 0", -2.55,
+                      .55, width=3.72)
+        after = card("INITIALIZATION", "run initializer\nlives: 3", 2.55,
+                     .55, width=3.72, fill="#FCE7F1")
+        step_arrow = Arrow(before.get_right(), after.get_left(),
+                           color=PINK,stroke_width=6,buff=.17)
+        obscure = mascot("student",1.70,-5.70,-1.61)
+        zeno = mascot("robot",1.70,5.70,-1.61)
+        note = label("Preparation is NOT the same as initialization.",
+                     26,color=PURPLE,width=9.9,height=.52).move_to(DOWN*1.73)
+        self.say("jvm-10", FadeIn(h), FadeIn(sub), FadeIn(before),
+                 GrowArrow(step_arrow), FadeIn(after), FadeIn(note),
+                 FadeIn(obscure), FadeIn(zeno))
+        self.say("jvm-11", Indicate(after,color=PINK))
+
+        # 4 — Resolution has flexible timing; avoid teaching it as a hard
+        # sequential gate. Return to the current HelloWorld example at the end.
+        self.clear_stage()
+        h, sub = title_line("WHERE DOES RESOLUTION FIT?", "A JVM may resolve some references on demand")
+        symbolic = card("SYMBOLIC", "method or field\nreference", -2.55,
+                        .63, width=3.76)
+        target = card("RUNTIME", "resolved target", 2.55,
+                      .63, width=3.76, fill="#FCE7F1")
+        link = Arrow(symbolic.get_right(),target.get_left(),
+                     buff=.16,color=PURPLE,stroke_width=5)
+        lazy_note = VGroup(panel(8.35,.83),
+                           label("Timing varies: eager or later on first use",
+                                 23,color=PURPLE,width=7.8,height=.50)).move_to(DOWN*1.68)
+        obscure = mascot("student",1.70,-5.70,-1.62)
+        zeno = mascot("robot",1.70,5.70,-1.62)
+        self.say("jvm-12", FadeIn(h), FadeIn(sub), FadeIn(symbolic),
+                 GrowArrow(link), FadeIn(target), FadeIn(lazy_note),
+                 FadeIn(obscure), FadeIn(zeno))
+
+        self.clear_stage()
+        h, sub = title_line("READY FOR MAIN()", "Simplified path for our entry class")
+        loaded = card("LOAD", "define class", -3.68, .59, width=2.82)
+        linked = card("LINK", "verify + prepare", 0, .59, width=2.82)
+        initialized = card("INITIALIZE", "run class setup", 3.68,
+                           .59, width=2.82, fill="#FCE7F1")
+        arrow1 = Arrow(loaded.get_right(),linked.get_left(),
+                       color=PURPLE,buff=.16,stroke_width=4)
+        arrow2 = Arrow(linked.get_right(),initialized.get_left(),
+                       color=PURPLE,buff=.16,stroke_width=4)
+        main = VGroup(panel(5.35,.90,fill=PINK,stroke=PINK),
+                      label("MAIN METHOD BEGINS",27,color=DARK,
+                            width=4.85,height=.55)).move_to(DOWN*1.69)
+        obscure = mascot("student",1.70,-5.70,-1.61)
+        zeno = mascot("robot",1.70,5.70,-1.61)
+        self.say("jvm-13",FadeIn(h),FadeIn(sub),FadeIn(loaded),GrowArrow(arrow1),
+                 FadeIn(linked),GrowArrow(arrow2),FadeIn(initialized),
+                 FadeIn(obscure),FadeIn(zeno))
+        self.say("jvm-14",FadeIn(main,shift=UP*.14),
+                 Indicate(initialized,color=PINK))
+        self.wait(.45)
