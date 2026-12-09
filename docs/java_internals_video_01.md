@@ -1,6 +1,6 @@
 # How Java Actually Works — video 01
 
-Status: **Three chapters committed: Run, javac/bytecode, JVM loading/linking/initialization (not yet rerendered or visually verified).**
+Status: **Visual explanation pass committed (not yet rerendered or visually verified).** Three chapters: Run, javac/bytecode, and JVM loading/linking/initialization.
 Scope: the Run-button mystery; how javac checks source and builds the class file; a `javap -c` bytecode walk-through; then JVM loading, verification, preparation, initialization and resolution.
 Target eventual episode: ~9–11 minutes, 16:9; do not mistake this opening preview for the completed video.
 
@@ -36,6 +36,18 @@ uv run --env-file .env manim --disable_caching -pqh -o JavaInternalsPreview_with
 
 If you get a Windows PermissionError combining the MP4, close your video player
 or change the output filename. Never put Gemini keys in Git.
+
+## New graphics in the visual review pass
+
+- A compact five-stage progress strip above the caption: SOURCE / JAVAC / BYTECODE / JVM / EXECUTION. The EXECUTION stage is not taught yet.
+- Source and class-file pictograms, plus an animated packet showing the flow through javac.
+- Four compiler-check tiles (syntax, types, methods, class output), followed by class-file contents.
+- `javap -c` instructions paired with a changing JVM operand-stack diagram. The `invokevirtual` illustration empties the stack after calling `println`; the return illustrates method completion.
+- Loader station, optional later-loaded class badges, verification and preparation stations.
+- A distinct `GameStats` example with `static int lives = 3`, showing preparation's zero followed by initialization's three.
+- Symbolic field-reference to resolved field-metadata graphic. This is not the same as executing `getstatic`, and resolution timing can be deferred.
+
+Silent-preview command remains the same but use a new output name such as `JavaInternals_v4_graphics.mp4` to avoid Windows file locks. **No narration lines changed in this graphics pass, so previously generated matching WAV clips remain reusable.**
 
 ## Story coverage
 
@@ -85,6 +97,8 @@ Sources:
 ## Review checklist
 
 - [ ] Silent 16:9 preview rendered with canonical character artwork
+- [ ] Check the persistent progress strip is not covering characters or captions
+- [ ] Check individual compiler-check tiles, bytecode operand-stack changes, and resolution icon/panel alignment
 - [ ] Check compiler check-stage label, class-file description and bytecode disassembly for readability
 - [ ] Check four JVM tableaux: no overlap with captions or character art, no distorted card text, no clipped arrows
 - [ ] Verify the `lives` static-field example is clearly marked as a different class from HelloWorld
