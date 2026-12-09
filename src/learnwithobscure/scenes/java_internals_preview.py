@@ -125,12 +125,121 @@ def mascot(name, height, x, y):
     return image
 
 
+
+def progress_strip(active):
+    """Compact channel-colored journey, safely above the fixed caption zone."""
+    steps = ("SOURCE", "JAVAC", "BYTECODE", "JVM", "EXECUTION")
+    tiles = VGroup()
+    for index, step in enumerate(steps):
+        if index == active:
+            fill, edge, ink = PURPLE, PURPLE, WHITE
+        elif index < active:
+            fill, edge, ink = "#D6B4E8", LAVENDER, DARK
+        else:
+            fill, edge, ink = WHITE, LAVENDER, "#806A8D"
+        shell = RoundedRectangle(width=1.57, height=.43, corner_radius=.11,
+                                 stroke_width=2, stroke_color=edge,
+                                 fill_color=fill, fill_opacity=1)
+        name = label(step, 16, color=ink, width=1.40, height=.27)
+        name.move_to(shell)
+        tiles.add(VGroup(shell, name))
+    tiles.arrange(RIGHT, buff=.13).move_to(DOWN*2.47)
+    return tiles.set_z_index(12)
+
+
+def file_diagram(name, subtitle, x, kind):
+    """Source and class files look different, rather than only being labels."""
+    shell = panel(3.39, 1.70)
+    sheet = RoundedRectangle(width=.72, height=.89, corner_radius=.085,
+                             stroke_color=PURPLE, stroke_width=2,
+                             fill_color="#F8E8FC", fill_opacity=1)
+    sheet.move_to(shell.get_center()+LEFT*1.13+UP*.13)
+    mark = label("{ }" if kind == "java" else "01",
+                 23, color=PURPLE, width=.60, height=.38)
+    mark.move_to(sheet)
+    top = label(name, 24, color=PURPLE, width=2.17, height=.43)
+    top.move_to(shell.get_center()+RIGHT*.35+UP*.23)
+    bottom = label(subtitle, 18, color=DARK, width=2.30, height=.37, bold=False)
+    bottom.move_to(shell.get_center()+RIGHT*.28+DOWN*.38)
+    return VGroup(shell, sheet, mark, top, bottom).move_to(RIGHT*x+UP*.66)
+
+
+def checklist_tile(caption):
+    shell = panel(1.94, .76, fill=WHITE)
+    circle = Circle(radius=.12, color=PURPLE, stroke_width=2)
+    circle.move_to(shell.get_left()+RIGHT*.30)
+    tick = VMobject(stroke_color=PINK, stroke_width=3.5)
+    tick.set_points_as_corners([LEFT*.09+DOWN*.01, DOWN*.10, RIGHT*.14+UP*.12])
+    tick.move_to(circle.get_center())
+    name = label(caption, 19, color=PURPLE, width=1.38, height=.38)
+    name.move_to(shell.get_center()+RIGHT*.20)
+    return VGroup(shell, circle, tick, name)
+
+
+def bytecode_stack(items=(), result=""):
+    """Visual state of JVM operand stack after the highlighted instruction.
+
+    Items are listed from top-of-stack to bottom-of-stack.
+    """
+    shell = panel(3.46, 3.15, fill=WHITE)
+    head = label("OPERAND STACK", 24, color=PURPLE,
+                 width=3.12, height=.43).move_to(shell.get_top()+DOWN*.38)
+    elements = VGroup()
+    if items:
+        for value in items:
+            slot = panel(3.03, .53, fill="#F4E5FC", stroke=LAVENDER)
+            token = label(value, 20, color=DARK, width=2.76,
+                          height=.36, bold=False).move_to(slot)
+            elements.add(VGroup(slot, token))
+        elements.arrange(DOWN, buff=.15).move_to(UP*.10)
+    else:
+        empty = label("stack empty", 24, color="#806A8D",
+                      width=2.65, height=.42, bold=False)
+        empty.move_to(UP*.13)
+        elements.add(empty)
+    foot = label(result, 21, color=PURPLE,
+                 width=3.09, height=.40).move_to(shell.get_bottom()+UP*.47)
+    view = VGroup(shell, head, elements, foot)
+    return view.move_to(RIGHT*3.65+UP*.43)
+
+
+def station_icon(kind):
+    """Tiny meaningful pictograms, drawn in Manim (no new image assets)."""
+    if kind == "loader":
+        return VGroup(
+            RoundedRectangle(width=.52,height=.44,corner_radius=.07,
+                             stroke_color=PURPLE,stroke_width=2),
+            Line(LEFT*.12,RIGHT*.12,color=PINK,stroke_width=4))
+    if kind == "verify":
+        shield = Polygon(LEFT*.25+UP*.23, RIGHT*.25+UP*.23,
+                         RIGHT*.20+DOWN*.12, DOWN*.30,
+                         LEFT*.20+DOWN*.12, color=PURPLE, stroke_width=2)
+        tick = VMobject(stroke_color=PINK,stroke_width=3)
+        tick.set_points_as_corners([LEFT*.12,DOWN*.08,RIGHT*.13+UP*.10])
+        return VGroup(shield,tick)
+    if kind == "prepare":
+        boxes = VGroup(*[Square(side_length=.22,stroke_color=PURPLE,
+                                stroke_width=2,fill_color="#F4E5FC",
+                                fill_opacity=1).shift(RIGHT*(i-.5)*.28)
+                         for i in (0,1)])
+        return boxes
+    if kind == "initialize":
+        return VGroup(Circle(radius=.21,stroke_width=3,color=PURPLE),
+                      Line(ORIGIN,UP*.33,color=PINK,stroke_width=4))
+    if kind == "resolution":
+        return VGroup(Circle(radius=.17,stroke_color=PURPLE,stroke_width=3).shift(LEFT*.14),
+                      Circle(radius=.17,stroke_color=PINK,stroke_width=3).shift(RIGHT*.14))
+    return Dot(radius=.13,color=PURPLE)
+
+
 class JavaInternalsPreview(Scene):
-    """First two chapter beats: pressing Run and the compiler/bytecode reveal."""
+    """Reviewable source, compiler, bytecode, and JVM chapter sequence."""
 
     def construct(self):
         self.camera.background_color = BG
         self.current_caption = None
+        self.progress_hud = None
+        self.progress_index = None
         self.opening()
         self.compiler()
         self.jvm_loading()
@@ -144,12 +253,30 @@ class JavaInternalsPreview(Scene):
                      width=2.0, height=.28).move_to(shape.get_left()+RIGHT*1.18)
         message = label(short.split(": ", 1)[-1], 25, width=7.75,
                         height=.52, bold=False).move_to(shape.get_center()+RIGHT*.72)
-        return VGroup(shape, name, message)
+        return VGroup(shape, name, message).set_z_index(22)
 
-    def say(self, cue_id, *animations):
+    def say(self, cue_id, *animations, animation_seconds=None):
         cue = CUE_MAP[cue_id]
         new_caption = self.caption_for(cue)
         visuals = list(animations)
+        if cue_id.startswith("hook-"):
+            step = 0
+        elif cue_id.startswith("jvm-"):
+            step = 3
+        elif cue_id in ("compile-04b","compile-04c","compile-04d",
+                        "compile-04e","compile-04f","compile-05","compile-06"):
+            step = 2
+        else:
+            step = 1
+        if self.progress_hud is None:
+            self.progress_hud = progress_strip(step)
+            visuals.append(FadeIn(self.progress_hud))
+            self.progress_index = step
+        elif step != self.progress_index:
+            next_hud = progress_strip(step)
+            visuals.append(ReplacementTransform(self.progress_hud,next_hud))
+            self.progress_hud = next_hud
+            self.progress_index = step
         if self.current_caption is not None:
             visuals.append(ReplacementTransform(self.current_caption, new_caption))
         else:
@@ -170,7 +297,8 @@ class JavaInternalsPreview(Scene):
             self.add_sound(str(wav))
         start = self.time
         if visuals:
-            self.play(*visuals, run_time=min(.72, total*.3))
+            planned = .72 if animation_seconds is None else animation_seconds
+            self.play(*visuals, run_time=min(planned, max(.2, total-.14)))
         remainder = total - (self.time-start)
         if remainder > 0:
             self.wait(ceil(remainder * config.frame_rate)/config.frame_rate)
@@ -181,6 +309,8 @@ class JavaInternalsPreview(Scene):
             self.play(*(FadeOut(x) for x in old), run_time=.48)
             self.clear()
         self.current_caption = None
+        self.progress_hud = None
+        self.progress_index = None
 
     def opening(self):
         eyebrow = label("LEARN WITH OBSCURE  /  TECH EXPLAINED", 22, color=PURPLE)
@@ -232,199 +362,296 @@ class JavaInternalsPreview(Scene):
         self.clear_stage()
 
     def compiler(self):
-        title=label("STEP 1 / SOURCE TO BYTECODE",42,color=PURPLE,
-                    width=12.8,height=.72).move_to(UP*2.90)
-        subtitle=label("What does javac actually do?",27,bold=False).move_to(UP*2.26)
-        source=VGroup(panel(3.48,1.60),label("HelloWorld.java",25,color=PURPLE,
-                      width=3.12)).move_to(LEFT*4.6+UP*.7)
-        javac=VGroup(panel(2.45,1.60,fill=PINK),label("javac",34)).move_to(UP*.7)
-        output=VGroup(panel(3.58,1.60),label("HelloWorld.class",24,color=PURPLE,
-                      width=3.25)).move_to(RIGHT*4.6+UP*.7)
-        a=Arrow(source.get_right(),javac.get_left(),buff=.18,color=PURPLE,
-                stroke_width=5)
-        b=Arrow(javac.get_right(),output.get_left(),buff=.18,color=PURPLE,
-                stroke_width=5)
-        obscure=mascot("student",1.95,-5.65,-1.63)
-        zeno=mascot("robot",1.95,5.65,-1.63)
+        # SOURCE / JAVAC / BYTECODE: familiar pipeline with *actual* visual
+        # evidence of the transformation, not just three static words.
+        title = label("STEP 1 / SOURCE TO BYTECODE", 42, color=PURPLE,
+                      width=12.8,height=.72).move_to(UP*2.90)
+        subtitle = label("What does javac actually do?",27,
+                         bold=False).move_to(UP*2.26)
+        source = file_diagram("HelloWorld.java","HUMAN-READABLE",-4.55,"java")
+        compiler_shell = panel(2.38,1.70,fill="#FCE1ED",stroke=PINK)
+        compiler_name = label("javac",33,color=PURPLE,width=2.0).move_to(UP*.78)
+        compiler_type = label("COMPILER",19,color=DARK,
+                              height=.32).move_to(UP*.22)
+        javac = VGroup(compiler_shell,compiler_name,compiler_type)
+        javac.move_to(UP*.66)
+        output = file_diagram("HelloWorld.class","JVM BYTECODE",4.55,"class")
+        a = Arrow(source.get_right(),javac.get_left(),buff=.13,color=PURPLE,
+                  stroke_width=5)
+        b = Arrow(javac.get_right(),output.get_left(),buff=.13,color=PURPLE,
+                  stroke_width=5)
+        packet = Dot(source.get_center(),radius=.12,color=PINK).set_z_index(5)
+        travel = VMobject().set_points_as_corners(
+            [source.get_center(),javac.get_center(),output.get_center()])
+        obscure = mascot("student",1.87,-5.75,-1.57)
+        zeno = mascot("robot",1.87,5.75,-1.57)
         self.say("compile-01",FadeIn(title),FadeIn(subtitle),FadeIn(source),
-                 FadeIn(obscure),FadeIn(zeno))
+                 FadeIn(obscure),FadeIn(zeno),FadeIn(packet))
         self.say("compile-02",GrowArrow(a),FadeIn(javac),
-                 GrowArrow(b),FadeIn(output))
-        checks=VGroup(panel(8.0,1.12),label(
-             "PARSE  →  TYPE CHECK  →  GENERATE BYTECODE",
-             26,color=PURPLE,width=7.55,height=.55)).move_to(DOWN*1.55)
-        self.say("compile-02a",FadeIn(checks,shift=UP*.1))
-        self.say("compile-02b",Indicate(javac,color=PURPLE))
-        contents=VGroup(panel(8.0,1.12),label(
-             "CLASS INFO  +  CONSTANTS  +  METHOD BYTECODE",
-             24,color=PURPLE,width=7.55,height=.55)).move_to(DOWN*1.55)
-        self.say("compile-02c",ReplacementTransform(checks,contents))
-        self.say("compile-03",Indicate(output,color=PINK))
-        difference=VGroup(panel(8.0,1.12),label(
-             "JVM BYTECODE  ≠  NATIVE CPU INSTRUCTIONS",
-             26,color=PURPLE,width=7.55,height=.55)).move_to(DOWN*1.55)
-        self.say("compile-04",ReplacementTransform(contents,difference))
-        self.say("compile-04a",Indicate(output,color=PINK))
+                 GrowArrow(b),FadeIn(output),MoveAlongPath(packet,travel),
+                 animation_seconds=2.20)
+
+        # One readable set of compiler checks, each marked as completed.
+        checks = VGroup(*[checklist_tile(name) for name in
+                          ("SYNTAX","TYPES","METHODS","EMIT .CLASS")])
+        checks.arrange(RIGHT,buff=.12).move_to(DOWN*1.55)
+        self.say("compile-02a",LaggedStart(
+            *[FadeIn(item,shift=UP*.09) for item in checks],lag_ratio=.25),
+            animation_seconds=1.95)
+        self.say("compile-02b",Indicate(checks[1],color=PINK),
+                 animation_seconds=1.5)
+
+        # Class-file content is structured data + method instructions.
+        contents = VGroup(*[
+            VGroup(panel(2.55,.77,fill="#FAF2FC"),
+                   label(part,22,color=PURPLE,width=2.25,height=.45))
+            for part in ("CLASS INFO","CONSTANT POOL","BYTECODE")
+        ]).arrange(RIGHT,buff=.17).move_to(DOWN*1.55)
+        self.say("compile-02c",ReplacementTransform(checks,contents),
+                 Indicate(output,color=PINK),animation_seconds=1.85)
+        self.say("compile-03",Indicate(output,color=PINK),
+                 animation_seconds=1.25)
+        difference = VGroup(
+            panel(8.05,.84,fill="#FCE1ED",stroke=PINK),
+            label("JVM BYTECODE  ≠  NATIVE CPU INSTRUCTIONS",24,
+                  color=PURPLE,width=7.6,height=.49)
+        ).move_to(DOWN*1.55)
+        self.say("compile-04",ReplacementTransform(contents,difference),
+                 animation_seconds=1.8)
+        self.say("compile-04a",Indicate(difference,color=PINK))
         self.clear_stage()
 
-        # Human-readable disassembly example for the HelloWorld main method.
-        heading=label("OPEN THE CLASS FILE",40,color=PURPLE,
-                      width=11.5,height=.7).move_to(UP*2.91)
-        command=label("javap -c HelloWorld",30,color=DARK,
-                      font=CODE_FONT).move_to(UP*2.23)
-        frame=panel(10.25,3.47).move_to(UP*.24)
-        data=[
-          ("0: getstatic", "get System.out"),
-          ("3: ldc", 'load "Hello, World!"'),
-          ("5: invokevirtual", "call PrintStream.println"),
-          ("8: return", "end main"),
-        ]
-        rows=[]
-        for i,(instruction,plain) in enumerate(data):
-            left=label(instruction,28,color=PURPLE,font=CODE_FONT,width=4.65,height=.53)
-            right=label(plain,25,bold=False,width=4.55,height=.53)
-            left.move_to(LEFT*2.52)
-            right.move_to(RIGHT*2.42)
-            row=VGroup(left,right).move_to(UP*(1.42-i*.77))
-            rows.append(row)
-        rows_group=VGroup(*rows)
-        foot=label("Simplified main() disassembly; constant-pool indices omitted",
-                   20,bold=False,width=10.3,height=.43).move_to(DOWN*1.86)
-        obscure2=mascot("student",1.60,-5.8,-1.60)
-        zeno2=mascot("robot",1.60,5.8,-1.60)
-        self.say("compile-04b",FadeIn(heading),FadeIn(command),FadeIn(frame),
-                 FadeIn(rows_group),FadeIn(foot),FadeIn(obscure2),FadeIn(zeno2))
-        self.say("compile-04c",Indicate(rows[0],color=PINK,scale_factor=1.035))
-        self.say("compile-04d",Indicate(rows[1],color=PINK,scale_factor=1.035))
-        self.say("compile-04e",Indicate(rows[2],color=PINK,scale_factor=1.035))
-        self.say("compile-04f",Indicate(rows[3],color=PINK,scale_factor=1.035))
-        self.say("compile-05",Circumscribe(frame,color=PINK,run_time=.6))
-        next_scene=VGroup(panel(9.55,1.10,fill=PINK,stroke=PINK),
-                         label("NEXT  →  INSIDE THE JVM",
-                               34,color=DARK,width=8.8)).move_to(UP*.25)
-        self.say("compile-06",FadeOut(rows_group),FadeOut(foot),
-                 FadeOut(command),FadeIn(next_scene))
-        self.wait(.5)
+        # Human-readable javap main() disassembly. The diagram on the right
+        # now responds to the precise instruction being explained.
+        heading = label("DECODING A CLASS FILE",40,color=PURPLE,
+                        width=11.5,height=.70).move_to(UP*2.91)
+        command = label("javap -c HelloWorld",29,color=DARK,
+                        font=CODE_FONT).move_to(UP*2.35)
+        terminal = panel(7.14,3.15,fill="#FCF9FE")
+        terminal.move_to(LEFT*1.88+UP*.43)
+        code_rows = []
+        instructions = ("0: getstatic", "3: ldc",
+                        "5: invokevirtual", "8: return")
+        for i,instruction in enumerate(instructions):
+            shell = panel(6.65,.57,fill=WHITE,stroke=LAVENDER)
+            content = label(instruction,25,color=PURPLE,font=CODE_FONT,
+                            width=6.2,height=.38,bold=False)
+            content.move_to(shell.get_left()+RIGHT*2.00)
+            row = VGroup(shell,content).move_to(
+                LEFT*1.88+UP*(1.42-i*.72))
+            code_rows.append(row)
+        code_list = VGroup(*code_rows)
+        stack = bytecode_stack((),"Before main()")
+        highlight = SurroundingRectangle(code_rows[0],color=PINK,
+                                         buff=.015,stroke_width=4)
+        mascot_left = mascot("student",1.36,-6.05,-1.63)
+        mascot_right = mascot("robot",1.36,6.05,-1.63)
+
+        self.say("compile-04b",FadeIn(heading),FadeIn(command),
+                 FadeIn(terminal),FadeIn(code_list),FadeIn(stack),
+                 FadeIn(mascot_left),FadeIn(mascot_right),
+                 animation_seconds=1.8)
+        state = bytecode_stack(("System.out",),"Stream on stack")
+        self.say("compile-04c",FadeIn(highlight),
+                 ReplacementTransform(stack,state),animation_seconds=1.6)
+        stack = state
+        state = bytecode_stack(('"Hello, World!"',"System.out"),
+                               "String on top")
+        next_box = SurroundingRectangle(code_rows[1],color=PINK,
+                                        buff=.015,stroke_width=4)
+        self.say("compile-04d",ReplacementTransform(highlight,next_box),
+                 ReplacementTransform(stack,state),animation_seconds=1.6)
+        highlight,stack = next_box,state
+        state = bytecode_stack((),"Prints: Hello, World!")
+        next_box = SurroundingRectangle(code_rows[2],color=PINK,
+                                        buff=.015,stroke_width=4)
+        self.say("compile-04e",ReplacementTransform(highlight,next_box),
+                 ReplacementTransform(stack,state),animation_seconds=1.6)
+        highlight,stack = next_box,state
+        state = bytecode_stack((),"main() completed")
+        next_box = SurroundingRectangle(code_rows[3],color=PINK,
+                                        buff=.015,stroke_width=4)
+        self.say("compile-04f",ReplacementTransform(highlight,next_box),
+                 ReplacementTransform(stack,state),animation_seconds=1.6)
+        highlight,stack = next_box,state
+        self.say("compile-05",Circumscribe(terminal,color=PINK,
+                                          run_time=.65))
+        teaser = VGroup(panel(9.35,.93,fill="#FCE1ED",stroke=PINK),
+                        label("NEXT / INSIDE THE JVM",31,color=PURPLE,
+                              width=8.6,height=.48)).move_to(UP*.22)
+        self.say("compile-06",FadeOut(code_list),FadeOut(highlight),
+                 FadeOut(terminal),FadeOut(stack),FadeOut(command),
+                 FadeIn(teaser),animation_seconds=1.45)
+        self.wait(.4)
 
     def jvm_loading(self):
-        """The JVM's startup phases, in four readable narrated tableaux.
-
-        This is a conceptual sequence, not a promise that resolution always
-        precedes initialization. Resolution is explicitly shown as flexible.
-        """
+        """JVM phases: illustrated separately; resolution can be lazy."""
         self.clear_stage()
 
         def title_line(top, sub):
-            h = label(top, 43, color=PURPLE, width=12.3, height=.70)
+            h = label(top,43,color=PURPLE,width=12.3,height=.70)
             h.move_to(UP*2.91)
-            s = label(sub, 25, color=DARK, width=11.8, height=.50, bold=False)
+            s = label(sub,25,color=DARK,width=11.8,height=.50,bold=False)
             s.move_to(UP*2.28)
-            return h, s
+            return h,s
 
-        def card(main, detail, x, y=.55, width=3.10, fill=WHITE):
-            shell = panel(width, 1.80, fill=fill)
-            head = label(main, 26, color=PURPLE, width=width-.32, height=.43)
-            head.move_to(shell.get_top()+DOWN*.48)
-            body = label(detail, 22, color=DARK, width=width-.32,
-                         height=.75, bold=False)
-            body.move_to(shell.get_center()+DOWN*.36)
-            return VGroup(shell, head, body).move_to(RIGHT*x+UP*y)
+        def station(main,detail,x,y=.59,width=3.10,fill=WHITE,icon=""):
+            shell = panel(width,1.84,fill=fill)
+            name = label(main,26,color=PURPLE,
+                         width=width-.28,height=.42)
+            name.move_to(shell.get_center()+UP*.19)
+            description = label(detail,21,color=DARK,width=width-.28,
+                                height=.55,bold=False)
+            description.move_to(shell.get_center()+DOWN*.43)
+            parts = VGroup(shell,name,description)
+            if icon:
+                graphic = station_icon(icon).scale(.66)
+                graphic.move_to(shell.get_top()+DOWN*.30)
+                parts.add(graphic)
+            return parts.move_to(RIGHT*x+UP*y)
 
-        # 1 — The loader creates a usable class definition from class bytes.
+        # Load: the class file is carried into a loader gate and a defined
+        # runtime class is produced. Additional classes can load later.
         h, sub = title_line("STEP 2 / ENTER THE JVM", "Loading comes before execution")
-        file_card = card("CLASS FILE", "HelloWorld.class", -3.65)
-        loader_card = card("CLASS LOADER", "find and define", 0, fill="#F8E3F0")
-        defined_card = card("JVM CLASS", "metadata + code", 3.65)
-        left_arrow = Arrow(file_card.get_right(), loader_card.get_left(),
-                           color=PURPLE, buff=.15, stroke_width=4)
-        right_arrow = Arrow(loader_card.get_right(), defined_card.get_left(),
-                            color=PURPLE, buff=.15, stroke_width=4)
-        obscure = mascot("student", 1.74, -5.65, -1.65)
-        zeno = mascot("robot", 1.74, 5.65, -1.65)
-        self.say("jvm-01", FadeIn(h), FadeIn(sub), FadeIn(file_card),
-                 FadeIn(obscure), FadeIn(zeno))
-        self.say("jvm-02", GrowArrow(left_arrow), FadeIn(loader_card),
-                 GrowArrow(right_arrow), FadeIn(defined_card))
-        self.say("jvm-03", Indicate(loader_card, color=PINK))
-        load_note = VGroup(panel(7.4,.72,fill="#F8E3F0"),
-                           label("MORE CLASSES MAY LOAD LATER",23,color=PURPLE,
-                                 width=6.9,height=.35)).move_to(DOWN*1.72)
-        self.say("jvm-04", FadeIn(load_note, shift=UP*.10))
+        class_file = station("CLASS FILE","HelloWorld.class",-3.65,icon="loader")
+        loader = station("CLASS LOADER","find and define",0,
+                         fill="#F8E3F0",icon="loader")
+        defined = station("JVM CLASS","metadata + code",3.65,
+                          icon="prepare")
+        a = Arrow(class_file.get_right(),loader.get_left(),color=PURPLE,
+                  buff=.14,stroke_width=4)
+        b = Arrow(loader.get_right(),defined.get_left(),color=PURPLE,
+                  buff=.14,stroke_width=4)
+        token = Dot(class_file.get_center(),radius=.12,color=PINK).set_z_index(5)
+        path = VMobject().set_points_as_corners(
+            [class_file.get_center(),loader.get_center(),defined.get_center()])
+        obscure = mascot("student",1.72,-5.72,-1.59)
+        zeno = mascot("robot",1.72,5.72,-1.59)
+        self.say("jvm-01",FadeIn(h),FadeIn(sub),FadeIn(class_file),
+                 FadeIn(obscure),FadeIn(zeno),FadeIn(token))
+        self.say("jvm-02",GrowArrow(a),FadeIn(loader),GrowArrow(b),
+                 FadeIn(defined),MoveAlongPath(token,path),
+                 animation_seconds=2.1)
+        self.say("jvm-03",Indicate(loader,color=PINK))
+        extra_classes = VGroup(*[
+            VGroup(panel(1.54,.62,fill="#F4E5FC"),
+                   label(name,19,color=PURPLE,width=1.3,height=.34))
+            for name in ("String","PrintStream","...")
+        ]).arrange(RIGHT,buff=.16).move_to(DOWN*1.70)
+        self.say("jvm-04",LaggedStart(
+            *[FadeIn(item,shift=UP*.13) for item in extra_classes],
+            lag_ratio=.3),animation_seconds=1.7)
 
-        # 2 — Link: bytecode verification and preparation. A *separate* class
-        # with a non-final static field demonstrates 0 before its initializer.
+        # Link: verification is not a repeat of source compilation.
         self.clear_stage()
-        h, sub = title_line("STEP 3 / LINK THE CLASS", "Verification + preparation; resolution timing may vary")
-        verify = card("VERIFY", "types + stack rules", -2.35, .48, width=4.3)
-        prepare = card("PREPARE", "static int lives = 3;\ndefault value: 0", 2.35,
-                       .48, width=4.3, fill="#FCE7F1")
+        h,sub = title_line("STEP 3 / LINK THE CLASS",
+                           "Verification + preparation; resolution may happen later")
+        verify = station("VERIFY","bytecode safety rules",-2.45,.63,
+                         width=4.30,icon="verify")
+        prepare = station("PREPARE","static fields get defaults",2.45,.63,
+                          width=4.30,fill="#FCE7F1",icon="prepare")
         obscure = mascot("student",1.70,-5.70,-1.61)
         zeno = mascot("robot",1.70,5.70,-1.61)
-        self.say("jvm-05", FadeIn(h), FadeIn(sub), FadeIn(verify),
-                 FadeIn(obscure), FadeIn(zeno))
-        self.say("jvm-06", Indicate(verify,color=PINK))
-        distinction = VGroup(panel(9.4,.74),
-                             label("javac: SOURCE   |   JVM: BYTECODE",
-                                   23,color=PURPLE,width=8.8,height=.40)).move_to(DOWN*1.74)
-        self.say("jvm-07", FadeIn(distinction,shift=UP*.12))
-        self.say("jvm-08", FadeIn(prepare,shift=UP*.16))
-        self.say("jvm-09", Indicate(prepare,color=PINK))
+        self.say("jvm-05",FadeIn(h),FadeIn(sub),FadeIn(verify),
+                 FadeIn(obscure),FadeIn(zeno))
+        self.say("jvm-06",Indicate(verify,color=PINK))
+        separate_checks = VGroup(panel(9.2,.78,fill="#FAF2FC"),
+                                  label("javac checks SOURCE  /  JVM checks BYTECODE",
+                                        24,color=PURPLE,width=8.65,height=.43)
+                                  ).move_to(DOWN*1.68)
+        self.say("jvm-07",FadeIn(separate_checks,shift=UP*.10))
+        self.say("jvm-08",FadeIn(prepare,shift=UP*.10))
+        self.say("jvm-09",Indicate(prepare,color=PINK))
 
-        # 3 — Class initialization, distinct from allocating defaults.
+        # Visual transformation of ONE illustrative static field.
+        # A separate GameStats class prevents misattributing it to HelloWorld.
         self.clear_stage()
-        h, sub = title_line("STEP 4 / INITIALIZE", "Illustrative example — not a field in HelloWorld")
-        before = card("PREPARATION", "static int lives\ndefault: 0", -2.55,
-                      .55, width=3.72)
-        after = card("INITIALIZATION", "run initializer\nlives: 3", 2.55,
-                     .55, width=3.72, fill="#FCE7F1")
-        step_arrow = Arrow(before.get_right(), after.get_left(),
-                           color=PINK,stroke_width=6,buff=.17)
-        obscure = mascot("student",1.70,-5.70,-1.61)
-        zeno = mascot("robot",1.70,5.70,-1.61)
-        note = label("Preparation is NOT the same as initialization.",
-                     26,color=PURPLE,width=9.9,height=.52).move_to(DOWN*1.73)
-        self.say("jvm-10", FadeIn(h), FadeIn(sub), FadeIn(before),
-                 GrowArrow(step_arrow), FadeIn(after), FadeIn(note),
-                 FadeIn(obscure), FadeIn(zeno))
-        self.say("jvm-11", Indicate(after,color=PINK))
+        h,sub = title_line("STEP 4 / INITIALIZE",
+                           "Separate example: GameStats, not HelloWorld")
+        sample_code = VGroup(
+            panel(4.40,2.12),
+            label("class GameStats {",23,font=CODE_FONT,
+                  width=4.05,height=.42,bold=False).move_to(LEFT*2.65+UP*1.05),
+            label("static int lives = 3;",22,color=PURPLE,font=CODE_FONT,
+                  width=4.05,height=.42,bold=False).move_to(LEFT*2.65+UP*.47),
+            label("}",23,font=CODE_FONT,width=4.05,height=.42,
+                  bold=False).move_to(LEFT*2.65+DOWN*.08)
+        )
+        # Note: shell and text all share center x=-2.65 y=.48.
+        sample_code[0].move_to(LEFT*2.65+UP*.48)
+        memory_shell = panel(4.35,2.12,fill="#FAF2FC")
+        memory_shell.move_to(RIGHT*2.64+UP*.48)
+        memory_header = label("STATIC FIELD SLOT",24,color=PURPLE,
+                              width=3.97,height=.38)
+        memory_header.move_to(memory_shell.get_top()+DOWN*.39)
+        before = VGroup(panel(3.25,.63,fill=WHITE),
+                        label("lives = 0",30,color=PURPLE,width=2.95,
+                              height=.41)).move_to(RIGHT*2.64+UP*.26)
+        after = VGroup(panel(3.25,.63,fill="#FCE1ED",stroke=PINK),
+                       label("lives = 3",30,color=PURPLE,width=2.95,
+                             height=.41)).move_to(RIGHT*2.64+UP*.26)
+        before_caption = label("PREPARATION",21,color=PURPLE,
+                               height=.40).move_to(RIGHT*2.64+DOWN*.40)
+        after_caption = label("INITIALIZATION",21,color=PURPLE,
+                              height=.40).move_to(RIGHT*2.64+DOWN*.40)
+        arrow = Arrow(sample_code.get_right(),memory_shell.get_left(),
+                      buff=.17,stroke_width=5,color=PINK)
+        obscure = mascot("student",1.65,-5.80,-1.67)
+        zeno = mascot("robot",1.65,5.80,-1.67)
+        change = Succession(
+            AnimationGroup(FadeIn(before),FadeIn(before_caption)),
+            AnimationGroup(ReplacementTransform(before,after),
+                           ReplacementTransform(before_caption,after_caption))
+        )
+        self.say("jvm-10",FadeIn(h),FadeIn(sub),FadeIn(sample_code),
+                 FadeIn(memory_shell),FadeIn(memory_header),GrowArrow(arrow),
+                 change,FadeIn(obscure),FadeIn(zeno),
+                 animation_seconds=2.65)
+        self.say("jvm-11",Indicate(after,color=PINK))
 
-        # 4 — Resolution has flexible timing; avoid teaching it as a hard
-        # sequential gate. Return to the current HelloWorld example at the end.
+        # Symbolic reference -> resolved runtime field metadata. The subsequent
+        # getstatic instruction reads the value; it is not the resolution itself.
         self.clear_stage()
-        h, sub = title_line("WHERE DOES RESOLUTION FIT?", "A JVM may resolve some references on demand")
-        symbolic = card("SYMBOLIC", "method or field\nreference", -2.55,
-                        .63, width=3.76)
-        target = card("RUNTIME", "resolved target", 2.55,
-                      .63, width=3.76, fill="#FCE7F1")
-        link = Arrow(symbolic.get_right(),target.get_left(),
-                     buff=.16,color=PURPLE,stroke_width=5)
-        lazy_note = VGroup(panel(8.35,.83),
-                           label("Timing varies: eager or later on first use",
-                                 23,color=PURPLE,width=7.8,height=.50)).move_to(DOWN*1.68)
+        h,sub = title_line("WHERE DOES RESOLUTION FIT?",
+                           "A symbolic field reference finds a runtime target")
+        symbolic = station("SYMBOLIC REF","java/lang/System.out",-2.55,.67,
+                           width=4.03,icon="resolution")
+        target = station("RESOLVED FIELD","System.out field metadata",2.55,.67,
+                         width=4.03,fill="#FCE7F1",icon="verify")
+        arrow = Arrow(symbolic.get_right(),target.get_left(),
+                      color=PURPLE,buff=.15,stroke_width=5)
+        note = VGroup(panel(8.70,.77,fill="#FAF2FC"),
+                      label("May resolve eagerly or when first used",
+                            24,color=PURPLE,width=8.0,height=.43)).move_to(DOWN*1.72)
         obscure = mascot("student",1.70,-5.70,-1.62)
         zeno = mascot("robot",1.70,5.70,-1.62)
-        self.say("jvm-12", FadeIn(h), FadeIn(sub), FadeIn(symbolic),
-                 GrowArrow(link), FadeIn(target), FadeIn(lazy_note),
-                 FadeIn(obscure), FadeIn(zeno))
+        self.say("jvm-12",FadeIn(h),FadeIn(sub),FadeIn(symbolic),
+                 GrowArrow(arrow),FadeIn(target),FadeIn(note),
+                 FadeIn(obscure),FadeIn(zeno),animation_seconds=1.85)
 
+        # Back to the entry class. This is a simplified teaching overview,
+        # NOT a claim of a universal resolution-before-initialization order.
         self.clear_stage()
-        h, sub = title_line("READY FOR MAIN()", "Simplified path for our entry class")
-        loaded = card("LOAD", "define class", -3.68, .59, width=2.82)
-        linked = card("LINK", "verify + prepare", 0, .59, width=2.82)
-        initialized = card("INITIALIZE", "run class setup", 3.68,
-                           .59, width=2.82, fill="#FCE7F1")
+        h,sub = title_line("READY FOR MAIN()", "Simplified entry-class path")
+        loaded = station("LOAD","define class",-3.66,.58,
+                         width=2.84,icon="loader")
+        linked = station("LINK","verify + prepare",0,.58,
+                         width=2.84,icon="verify")
+        initialized = station("INITIALIZE","run class setup",3.66,.58,
+                              width=2.84,fill="#FCE7F1",icon="initialize")
         arrow1 = Arrow(loaded.get_right(),linked.get_left(),
                        color=PURPLE,buff=.16,stroke_width=4)
         arrow2 = Arrow(linked.get_right(),initialized.get_left(),
                        color=PURPLE,buff=.16,stroke_width=4)
-        main = VGroup(panel(5.35,.90,fill=PINK,stroke=PINK),
+        main = VGroup(panel(5.35,.89,fill=PINK,stroke=PINK),
                       label("MAIN METHOD BEGINS",27,color=DARK,
-                            width=4.85,height=.55)).move_to(DOWN*1.69)
+                            width=4.95,height=.49)).move_to(DOWN*1.70)
         obscure = mascot("student",1.70,-5.70,-1.61)
         zeno = mascot("robot",1.70,5.70,-1.61)
-        self.say("jvm-13",FadeIn(h),FadeIn(sub),FadeIn(loaded),GrowArrow(arrow1),
-                 FadeIn(linked),GrowArrow(arrow2),FadeIn(initialized),
-                 FadeIn(obscure),FadeIn(zeno))
+        self.say("jvm-13",FadeIn(h),FadeIn(sub),FadeIn(loaded),
+                 GrowArrow(arrow1),FadeIn(linked),GrowArrow(arrow2),
+                 FadeIn(initialized),FadeIn(obscure),FadeIn(zeno),
+                 animation_seconds=1.9)
         self.say("jvm-14",FadeIn(main,shift=UP*.14),
                  Indicate(initialized,color=PINK))
         self.wait(.45)
