@@ -1,7 +1,7 @@
 # How Java Actually Works — video 01
 
-Status: **Revised Java compiler and bytecode explanation committed (not yet rerendered or visually verified).**
-Scope: the Run-button mystery; how javac checks source and builds the class file; a readable `javap -c` bytecode walk-through; and the transition to the JVM.
+Status: **Three chapters committed: Run, javac/bytecode, JVM loading/linking/initialization (not yet rerendered or visually verified).**
+Scope: the Run-button mystery; how javac checks source and builds the class file; a `javap -c` bytecode walk-through; then JVM loading, verification, preparation, initialization and resolution.
 Target eventual episode: ~9–11 minutes, 16:9; do not mistake this opening preview for the completed video.
 
 ## Render an API-free, silent first look
@@ -23,7 +23,7 @@ To review at higher resolution use -pqh instead of -pql (still silent).
 uv run --env-file .env python scripts/prepare_java_internals_audio.py
 ~~~
 
-The revised voice preparation has 23 distinct dialogue cues. Its default max is 8 new clips
+The revised voice preparation has 37 distinct dialogue cues (including 14 new JVM cues). Its default max is 8 new clips
 per call and it waits at least 22 seconds between API requests. **Run it
 again** to generate any remaining clips. It caches per spoken line, so
 caption/layout changes will not consume TTS requests.
@@ -46,7 +46,11 @@ or change the output filename. Never put Gemini keys in Git.
 | 3 | What does javac do besides translation? | Parse the source, check syntax and types, then generate class metadata, constants and method bytecode |
 | 4 | Is bytecode the CPU's machine code? | No: the class file holds JVM bytecode, not processor-native instructions |
 | 5 | Can we see the output? | `javap -c HelloWorld` shows main-method instructions: `getstatic`, `ldc`, `invokevirtual`, `return` |
-| 6 | What comes next? | A transition to loading and executing bytecode in the JVM |
+| 6 | What happens inside the JVM? | Class loader locates and defines HelloWorld; classes may be loaded on demand |
+| 7 | Didn't javac already check types? | Separate source checking and bytecode verification |
+| 8 | Why does a static int have zero before three? | A **separate illustrative class** demonstrates preparation (default 0) versus initialization (3) |
+| 9 | When are method and field references resolved? | Symbolic references can be resolved early or later; no universal rigid timeline |
+| 10 | When does main run? | The entry class is loaded, linked, initialized, then main executes |
 
 **Accuracy guardrails:** The IDE's Run button may invoke a build or use
 precompiled class files; the animation uses a freshly compiled toy example.
@@ -73,16 +77,18 @@ Sources:
 
 ## Next planned chapters (not yet implemented)
 
-1. Enter the JVM: loading, linking, verification and initialization — clarify their order and that resolution can be lazy.
-2. Execute bytecode: interpreter and HotSpot's adaptive/tiered JIT.
-3. CPU executes native code; differentiate the JVM and operating system's roles.
-4. Why one .class file can run on compatible JVMs across platforms.
-5. Return to Obscure's desk for an explanation in his own words; tease memory and garbage collection for a later dedicated video.
+1. Execute bytecode: interpreter and HotSpot's adaptive/tiered JIT.
+2. CPU executes native code; differentiate the JVM and operating system's roles.
+3. Why one .class file can run on compatible JVMs across platforms.
+4. Return to Obscure's desk for an explanation in his own words; tease memory and garbage collection for a later dedicated video.
 
 ## Review checklist
 
 - [ ] Silent 16:9 preview rendered with canonical character artwork
 - [ ] Check compiler check-stage label, class-file description and bytecode disassembly for readability
+- [ ] Check four JVM tableaux: no overlap with captions or character art, no distorted card text, no clipped arrows
+- [ ] Verify the `lives` static-field example is clearly marked as a different class from HelloWorld
+- [ ] Ensure resolution is presented as potentially lazy, not a mandatory strictly-ordered pre-initialization step
 - [ ] Confirm every Obscure question has a timely, complete Zeno reply
 - [ ] Check code legibility, caption safe areas, no character overlaps
 - [ ] Listen to real Achird/Leda audio and verify per-line reveal timing
