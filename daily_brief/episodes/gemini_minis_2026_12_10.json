@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-10-gemini-agent-minis",
+  "date": "10 DEC 2026",
+  "source": "https://workspace.google.com/blog/product-announcements/introducing-the-gemini-agent-and-minis-in-google-workspace",
+  "additional_sources": [
+    "https://cloud.google.com/blog/products/ai-machine-learning/whats-new-gemini-agent",
+    "https://blog.google/company-news/inside-google/message-ceo/gemini-agent-expansion/"
+  ],
+  "segments": [
+    {"visual":"hook","title":"AI COWORKERS?!","caption":"Google's Gemini agent + minis","speech":"What if your next coworker was an AI? Google just announced Gemini minis: specialized AI teammates!","seconds":7},
+    {"visual":"rollout","title":"GOING GLOBAL","caption":"Phased rollout began December 9","speech":"On December ninth, Google began expanding its Gemini agent to businesses worldwide, with rollout happening in phases.","seconds":7},
+    {"visual":"inbox","title":"ONE CLICK. MULTIPLE STEPS.","caption":"Gmail AI Inbox → Gemini agent","speech":"In Gmail's AI Inbox, you can delegate a whole task: Gemini can find context in Drive and prepare a reply for your approval.","seconds":9},
+    {"visual":"schedule","title":"GEMINI HANDLES THE STEPS","caption":"Human approval before sending","speech":"It can even coordinate a meeting, draft the emails, and ask for your approval before sending anything.","seconds":7},
+    {"visual":"minis","title":"MEET THE MINIS","caption":"Specialized agents • no custom code","speech":"Minis are focused assistants that you can describe in plain language, for recurring work like onboarding or weekly reports.","seconds":8},
+    {"visual":"team","title":"AN AI TEAMMATE WITH EMAIL?","caption":"Team minis begin with no private-data access","speech":"A team mini can have its own work email and account, but starts with zero access to private files and conversations.","seconds":9},
+    {"visual":"control","title":"HUMANS STAY IN CONTROL","caption":"Access controls + approvals","speech":"Admins control what agents can access, while sensitive actions can require human approval. Minis are still rolling out in preview.","seconds":8},
+    {"visual":"outro","title":"WOULD YOU HIRE AN AI?","caption":"Comment your take below!","speech":"Would you add an AI coworker to your team? I'm Zeno Sensei. Stay curious, Code Crew!","seconds":6}
+  ]
+}
