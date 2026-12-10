@@ -77,6 +77,27 @@ CUES.extend([
 ])
 
 
+
+# Fourth chapter: JVM execution; previous dialogue and WAV cache stay unchanged.
+CUES.extend([
+ ("exec-01","student","We're inside the JVM. Does main send bytecode straight to the processor?","Obscure: Does the CPU run bytecode?"),
+ ("exec-02","robot","No. The JVM can interpret bytecode. The interpreter processes those JVM instructions, while the processor executes the interpreter's native machine code.","Zeno Sensei: The interpreter handles bytecode."),
+ ("exec-03","robot","A program counter keeps track of the next instruction. The operand stack holds temporary values that the instructions use.","Zeno Sensei: Program counter and operand stack."),
+ ("exec-04","student","So it can follow getstatic, ldc, invokevirtual, and return, one instruction at a time?","Obscure: It follows each bytecode instruction!"),
+ ("exec-05","robot","Exactly. But when code runs frequently, a JVM such as HotSpot may compile it into native machine code for the current processor.","Zeno Sensei: Hot code may be JIT-compiled."),
+ ("exec-06","student","Hang on. Isn't that the same compiler as javac?","Obscure: JIT and javac are different?"),
+ ("exec-07","robot","They're different stages. javac produces portable bytecode before execution. Just in time compilation produces native machine code during runtime.","Zeno Sensei: javac first; JIT during runtime."),
+ ("exec-08","robot","HotSpot can use tiered compilation. The interpreter and compilers called C1 and C2 can balance profiling, compilation cost, and optimization.","Zeno Sensei: HotSpot has multiple execution tiers."),
+ ("exec-09","student","So every Java method gets optimized immediately?","Obscure: Everything is optimized instantly?"),
+ ("exec-10","robot","Not necessarily. Compiling takes time, not every method benefits, and frequently used code may warm up before more optimization happens.","Zeno Sensei: Optimization takes time."),
+ ("exec-11","robot","If an optimization assumption stops being true, HotSpot may deoptimize and continue in a less optimized form or the interpreter.","Zeno Sensei: The JVM can deoptimize."),
+ ("exec-12","student","Then who finally executes those native instructions?","Obscure: Who runs the machine code?"),
+ ("exec-13","robot","The CPU does. The JVM provides the execution environment and calls on operating system services for things such as input, output, and scheduling.","Zeno Sensei: Native instructions reach the CPU."),
+ ("exec-14","student","So interpretation and JIT compiled execution both ultimately use the CPU?","Obscure: Both paths use the CPU?"),
+ ("exec-15","robot","Exactly. The interpreter is native software executed by the CPU, and JIT generated code is native as well. The JVM coordinates both approaches.","Zeno Sensei: Both paths execute on hardware."),
+ ("exec-16","robot","Next, we'll see why the same class file can run on different computers, provided a compatible Java runtime is available.","Zeno Sensei: Next, Java portability!"),
+])
+
 CUE_MAP = {cue[0]: cue for cue in CUES}
 assert len(CUE_MAP) == len(CUES), "Dialogue cue IDs must be unique."
 
@@ -242,7 +263,7 @@ def station_icon(kind):
 
 
 class JavaInternalsPreview(Scene):
-    """Reviewable source, compiler, bytecode, and JVM chapter sequence."""
+    """Reviewable Java source, bytecode, JVM setup, and execution sequence."""
 
     def construct(self):
         self.camera.background_color = BG
@@ -252,6 +273,7 @@ class JavaInternalsPreview(Scene):
         self.opening()
         self.compiler()
         self.jvm_loading()
+        self.jvm_execution()
 
     def caption_for(self, cue):
         _, speaker, _, short = cue
@@ -272,6 +294,8 @@ class JavaInternalsPreview(Scene):
             step = 0
         elif cue_id.startswith("jvm-"):
             step = 3
+        elif cue_id.startswith("exec-"):
+            step = 4
         elif cue_id in ("compile-04b","compile-04c","compile-04d",
                         "compile-04e","compile-04f","compile-05","compile-06"):
             step = 2
@@ -658,4 +682,166 @@ class JavaInternalsPreview(Scene):
                  animation_seconds=1.9)
         self.say("jvm-14",FadeIn(main,shift=UP*.14),
                  Indicate(initialized,color=PINK))
+        self.wait(.45)
+
+
+    def jvm_execution(self):
+        """Execution engine chapter: four illustrated tableaux and a recap."""
+        self.clear_stage()
+
+        def header(text, detail):
+            title = label(text, 41, color=PURPLE, width=12.4,
+                          height=.69).move_to(UP*2.91)
+            subtitle = label(detail, 24, color=DARK, width=11.8,
+                             height=.43, bold=False).move_to(UP*2.29)
+            return title, subtitle
+
+        def box(title, detail, x, y=.59, width=3.15, fill=WHITE):
+            shell = panel(width, 1.69, fill=fill)
+            heading = label(title, 25, color=PURPLE, width=width-.3,
+                            height=.40).move_to(shell.get_center()+UP*.29)
+            content = label(detail, 19, color=DARK, bold=False,
+                            width=width-.34,
+                            height=.67).move_to(shell.get_center()+DOWN*.29)
+            return VGroup(shell, heading, content).move_to(RIGHT*x+UP*y)
+
+        def cast():
+            return (mascot("student",1.65,-5.75,-1.56),
+                    mascot("robot",1.65,5.75,-1.56))
+
+        def callout(message, width=9.0, y=-1.58, fill="#FAF2FC"):
+            return framed_label(message,width,.77,fill=fill,size=23
+                                ).move_to(UP*y)
+
+        # The CPU doesn't understand JVM bytecode directly; its native
+        # instructions run the interpreter program.
+        h,sub = header("STEP 5 / EXECUTION ENGINE",
+                       "What happens when main() starts?")
+        bytecode = box("BYTECODE","getstatic / ldc /\ninvokevirtual / return",-3.82)
+        interpreter = box("INTERPRETER","processes JVM\ninstructions",0,
+                          fill="#FCE7F1")
+        cpu = box("CPU","executes native\ninstructions",3.82)
+        arrow1 = Arrow(bytecode.get_right(),interpreter.get_left(),
+                       buff=.13,stroke_width=4,color=PURPLE)
+        arrow2 = Arrow(interpreter.get_right(),cpu.get_left(),
+                       buff=.13,stroke_width=4,color=PURPLE)
+        obscure,zeno = cast()
+        self.say("exec-01",FadeIn(h),FadeIn(sub),FadeIn(bytecode),
+                 FadeIn(obscure),FadeIn(zeno))
+        self.say("exec-02",GrowArrow(arrow1),FadeIn(interpreter),
+                 GrowArrow(arrow2),FadeIn(cpu),animation_seconds=1.9)
+        pc = callout("PROGRAM COUNTER  0 -> 3 -> 5 -> 8")
+        self.say("exec-03",FadeIn(pc),Indicate(interpreter,color=PINK))
+        stack = callout("OPERAND STACK: stream -> string -> call -> empty")
+        self.say("exec-04",ReplacementTransform(pc,stack),
+                 Indicate(bytecode,color=PINK))
+
+        # Two compilers, two different points in the program's lifetime.
+        self.clear_stage()
+        h,sub = header("JAVAC IS NOT JIT",
+                       "Before running versus while running")
+        src = framed_label("JAVA SOURCE",2.50,.87,size=22
+                           ).move_to(LEFT*3.84+UP*.85)
+        javac = framed_label("javac",2.48,.87,fill="#FCE7F1",size=27
+                             ).move_to(UP*.85)
+        cls = framed_label("JVM BYTECODE",2.76,.87,size=22
+                           ).move_to(RIGHT*3.84+UP*.85)
+        hot = framed_label("HOT BYTECODE",2.57,.87,size=22
+                           ).move_to(LEFT*3.84+DOWN*.66)
+        jit = framed_label("JIT",2.48,.87,fill="#FCE7F1",size=27
+                           ).move_to(DOWN*.66)
+        native = framed_label("NATIVE CODE",2.76,.87,size=22
+                              ).move_to(RIGHT*3.84+DOWN*.66)
+        top_arrows = VGroup(
+            Arrow(src.get_right(),javac.get_left(),buff=.14,color=PURPLE),
+            Arrow(javac.get_right(),cls.get_left(),buff=.14,color=PURPLE))
+        lower_arrows = VGroup(
+            Arrow(hot.get_right(),jit.get_left(),buff=.14,color=PINK),
+            Arrow(jit.get_right(),native.get_left(),buff=.14,color=PINK))
+        timeline = callout("javac: BEFORE execution | JIT: DURING runtime",
+                           width=9.40,y=-1.73)
+        obscure,zeno = cast()
+        self.say("exec-05",FadeIn(h),FadeIn(sub),FadeIn(hot),
+                 FadeIn(jit),FadeIn(native),FadeIn(lower_arrows),
+                 FadeIn(obscure),FadeIn(zeno))
+        self.say("exec-06",FadeIn(src),FadeIn(javac),
+                 FadeIn(cls),FadeIn(top_arrows))
+        self.say("exec-07",FadeIn(timeline),Indicate(javac,color=PINK),
+                 Indicate(jit,color=PINK))
+
+        # HotSpot has options, not a compulsory linear progression.
+        self.clear_stage()
+        h,sub = header("HOTSPOT ADAPTS",
+                       "Illustrative execution tiers, not a fixed timeline")
+        interp = box("INTERPRETER","quick startup;\nbytecode execution",-3.76,
+                     width=3.30)
+        c1 = box("C1","faster compilation;\nprofiling options",0,
+                 width=3.30,fill="#FCE7F1")
+        c2 = box("C2","more aggressive\noptimization",3.76,width=3.30)
+        note = callout("Runtime profiling can guide optimization",
+                       width=9.05)
+        obscure,zeno = cast()
+        self.say("exec-08",FadeIn(h),FadeIn(sub),
+                 LaggedStart(FadeIn(interp),FadeIn(c1),FadeIn(c2),
+                             lag_ratio=.25),FadeIn(note),
+                 FadeIn(obscure),FadeIn(zeno),animation_seconds=1.9)
+        self.say("exec-09",Indicate(c2,color=PINK))
+        warm = callout("WARM-UP: compilation has a cost",
+                       width=8.8,fill="#FCE7F1")
+        self.say("exec-10",ReplacementTransform(note,warm),
+                 Indicate(c1,color=PINK))
+        deopt = callout("DEOPTIMIZE: return to a safer execution path",
+                        width=9.2,fill="#FCE7F1")
+        self.say("exec-11",ReplacementTransform(warm,deopt),
+                 Indicate(interp,color=PINK))
+
+        # Interpreter software and JIT-generated code both execute as native
+        # CPU instructions. OS and JVM provide runtime services.
+        self.clear_stage()
+        h,sub = header("THE CPU DOES THE WORK",
+                       "Both paths ultimately execute native instructions")
+        interpreter = box("JVM INTERPRETER","native runtime software",
+                          -3.6,y=1.04,width=3.87)
+        compiled = box("JIT OUTPUT","native machine code",
+                       -3.6,y=-.69,width=3.87,fill="#FCE7F1")
+        cpu = box("CPU HARDWARE","executes machine instructions",
+                  2.90,y=.25,width=4.10)
+        a = Arrow(interpreter.get_right(),cpu.get_left()+UP*.32,
+                  buff=.13,color=PURPLE,stroke_width=4)
+        b = Arrow(compiled.get_right(),cpu.get_left()+DOWN*.32,
+                  buff=.13,color=PINK,stroke_width=4)
+        services = callout("JVM runtime + OS services support execution",
+                           width=9.10,y=-1.83)
+        obscure,zeno = cast()
+        self.say("exec-12",FadeIn(h),FadeIn(sub),
+                 FadeIn(interpreter),FadeIn(compiled),
+                 FadeIn(obscure),FadeIn(zeno))
+        self.say("exec-13",FadeIn(cpu),GrowArrow(a),GrowArrow(b),
+                 FadeIn(services),animation_seconds=2.0)
+        self.say("exec-14",Indicate(interpreter,color=PINK),
+                 Indicate(compiled,color=PINK))
+        self.say("exec-15",Circumscribe(cpu,color=PINK,run_time=.65))
+
+        self.clear_stage()
+        h,sub = header("SOURCE TO CPU / RECAP",
+                       "A simplified path through our Java example")
+        cells = VGroup(*[
+            framed_label(t,2.27,1.06,
+                         fill="#FCE7F1" if t=="JVM" else WHITE,
+                         size=22)
+            for t in ("Source","javac","Bytecode","JVM","CPU")
+        ]).arrange(RIGHT,buff=.23).move_to(UP*.42)
+        arrows = VGroup(*[
+            Arrow(cells[i].get_right(),cells[i+1].get_left(),
+                  color=PURPLE,buff=.02,stroke_width=3)
+            for i in range(4)
+        ])
+        next_up = callout("NEXT / One class file, different computers?",
+                          width=9.50,fill="#FCE7F1")
+        obscure,zeno = cast()
+        self.say("exec-16",FadeIn(h),FadeIn(sub),
+                 LaggedStart(*[FadeIn(x) for x in cells],lag_ratio=.18),
+                 FadeIn(arrows),FadeIn(next_up),
+                 FadeIn(obscure),FadeIn(zeno),
+                 animation_seconds=1.95)
         self.wait(.45)
