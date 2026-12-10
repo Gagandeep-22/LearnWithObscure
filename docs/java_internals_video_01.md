@@ -1,8 +1,8 @@
 # How Java Actually Works — video 01
 
-Status: **Visual explanation pass committed (not yet rerendered or visually verified).** Three chapters: Run, javac/bytecode, and JVM loading/linking/initialization.
-Scope: the Run-button mystery; how javac checks source and builds the class file; a `javap -c` bytecode walk-through; then JVM loading, verification, preparation, initialization and resolution.
-Target eventual episode: ~9–11 minutes, 16:9; do not mistake this opening preview for the completed video.
+Status: **Execution-engine chapter committed, but not yet rendered or visually verified.** Four chapters: Run, javac/bytecode, JVM loading/linking/initialization, and JVM interpretation/JIT execution.
+Scope: the Run-button mystery; javac and the class file; `javap -c` bytecode; JVM loading, linking, initialization and resolution; then interpretation, adaptive JIT compilation, deoptimization and execution on the CPU.
+Target: 16:9 YouTube explainer. Duration must be checked after all narration is generated; this is not yet the completed upload master.
 
 ## Render an API-free, silent first look
 
@@ -23,7 +23,7 @@ To review at higher resolution use -pqh instead of -pql (still silent).
 uv run --env-file .env python scripts/prepare_java_internals_audio.py
 ~~~
 
-The revised voice preparation has 37 distinct dialogue cues (including 14 new JVM cues). Its default max is 8 new clips
+The revised voice preparation has 53 distinct dialogue cues (including 16 new execution cues). Its default max is 8 new clips
 per call and it waits at least 22 seconds between API requests. **Run it
 again** to generate any remaining clips. It caches per spoken line, so
 caption/layout changes will not consume TTS requests.
@@ -39,7 +39,7 @@ or change the output filename. Never put Gemini keys in Git.
 
 ## New graphics in the visual review pass
 
-- A compact five-stage progress strip above the caption: SOURCE / JAVAC / BYTECODE / JVM / EXECUTION. The EXECUTION stage is not taught yet.
+- A compact five-stage progress strip above the caption: SOURCE / JAVAC / BYTECODE / JVM / EXECUTION. The last step now activates during execution-engine scenes.
 - Source and class-file pictograms, plus an animated packet showing the flow through javac.
 - Four compiler-check tiles (syntax, types, methods, class output), followed by class-file contents.
 - `javap -c` instructions paired with a changing JVM operand-stack diagram. The `invokevirtual` illustration empties the stack after calling `println`; the return illustrates method completion.
@@ -48,6 +48,35 @@ or change the output filename. Never put Gemini keys in Git.
 - Symbolic field-reference to resolved field-metadata graphic. This is not the same as executing `getstatic`, and resolution timing can be deferred.
 
 Silent-preview command remains the same but use a new output name such as `JavaInternals_v4_graphics.mp4` to avoid Windows file locks. **No narration lines changed in this graphics pass, so previously generated matching WAV clips remain reusable.**
+
+## New execution-engine chapter (committed December 10, 2026)
+
+The same `JavaInternalsPreview` Manim scene now continues past `jvm-14` into **16 new audio cues** (`exec-01` through `exec-16`). Old cue IDs and text are unchanged, so previously cached WAV files are reusable.
+
+- **Interpreter:** Bytecode, the interpreter, and CPU are shown separately. The CPU executes the interpreter's native machine instructions, not JVM bytecode directly. A program-counter and operand-stack visual reinforces the earlier `javap` walkthrough.
+- **Before/during execution:** Side-by-side pathways distinguish `javac` (source to bytecode) from the runtime JIT (hot bytecode to platform-native machine code).
+- **HotSpot adaptive compilation:** Interpreter, C1, and C2 are depicted as possible runtime execution tiers; no guarantee that every method follows a fixed tier sequence. Warm-up cost and deoptimization are narrated.
+- **CPU boundary:** Both the native interpreter and JIT-generated native code ultimately execute on CPU hardware; JVM and OS services support the program.
+- **Recap and next hook:** Java source → javac → bytecode → JVM → CPU, followed by a tease about portability.
+
+### Review the expanded preview
+
+Use the existing audio preparation script above repeatedly until all 53 clips are ready. For a quick silent layout pass without API calls:
+
+~~~powershell
+$env:LWO_DISABLE_VOICEOVER = "1"
+uv run --env-file .env manim --disable_caching -pql -o JavaInternals_v5_execution_silent.mp4 src/learnwithobscure/scenes/java_internals_preview.py JavaInternalsPreview
+Remove-Item Env:LWO_DISABLE_VOICEOVER
+~~~
+
+Once the WAVs are ready:
+
+~~~powershell
+uv run --env-file .env python scripts/prepare_java_internals_audio.py --check
+uv run --env-file .env manim --disable_caching -pqh -o JavaInternals_v5_execution_narrated.mp4 src/learnwithobscure/scenes/java_internals_preview.py JavaInternalsPreview
+~~~
+
+**Verification status:** GitHub commit and cue references have been checked. This is not yet a successful Manim render, audio-generation test, visual review, or finalized published video.
 
 ## Story coverage
 
@@ -63,6 +92,10 @@ Silent-preview command remains the same but use a new output name such as `JavaI
 | 8 | Why does a static int have zero before three? | A **separate illustrative class** demonstrates preparation (default 0) versus initialization (3) |
 | 9 | When are method and field references resolved? | Symbolic references can be resolved early or later; no universal rigid timeline |
 | 10 | When does main run? | The entry class is loaded, linked, initialized, then main executes |
+| 11 | How does the interpreter work? | Bytecode feeds JVM interpretation while the CPU executes native interpreter code |
+| 12 | How is JIT different from javac? | Before-runtime `javac` vs runtime native-code compilation |
+| 13 | Why doesn't every method get optimized immediately? | Interpreter, C1, C2, profiling, warm-up, and possible deoptimization |
+| 14 | Who runs machine instructions? | CPU executes interpreter/JIT native code; JVM and OS supply runtime services |
 
 **Accuracy guardrails:** The IDE's Run button may invoke a build or use
 precompiled class files; the animation uses a freshly compiled toy example.
@@ -89,10 +122,9 @@ Sources:
 
 ## Next planned chapters (not yet implemented)
 
-1. Execute bytecode: interpreter and HotSpot's adaptive/tiered JIT.
-2. CPU executes native code; differentiate the JVM and operating system's roles.
-3. Why one .class file can run on compatible JVMs across platforms.
-4. Return to Obscure's desk for an explanation in his own words; tease memory and garbage collection for a later dedicated video.
+1. Why the same `.class` file can run on compatible JVMs across platforms.
+2. Return to Obscure's desk for an explanation in his own words; tease memory and garbage collection for a later dedicated video.
+3. Finish transitions, verify narration, and export the full upload master.
 
 ## Review checklist
 
@@ -107,5 +139,6 @@ Sources:
 - [ ] Check code legibility, caption safe areas, no character overlaps
 - [ ] Listen to real Achird/Leda audio and verify per-line reveal timing
 - [ ] Check transitions for reappearing/deleted objects
+- [ ] Render and visually review new execution chapter, including JIT and CPU paths
 - [ ] Build and review the remaining chapters
 - [ ] Produce full high-quality export and check end to end
