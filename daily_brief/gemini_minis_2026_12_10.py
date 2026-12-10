@@ -97,6 +97,17 @@ class ZenoGeminiMinisBrief(ZenoDailyBrief):
             shot(segment)
             self.finish_beat()
 
+    def corner_host(self):
+        """Keep the real Zeno mascot visible while the news graphics explain.
+
+        Position below product screenshots and above the caption safe zone.
+        This is the original asset, not a re-drawn AI coworker.
+        """
+        zeno = sprite(1.28, -2.55, -3.95, max_width=1.5)
+        zeno.set_z_index(8)
+        self.add(zeno)
+        return zeno
+
     def hook_minis(self, segment):
         title = headline("YOUR NEXT COWORKER\nIS AN AI?!",
                          y=5.08, size=80, height=1.8, color=PURPLE)
@@ -110,15 +121,17 @@ class ZenoGeminiMinisBrief(ZenoDailyBrief):
         else:
             picture = pic
         zeno = sprite(2.8, -1.75, -2.82, max_width=2.6)
+        self.add(zeno)
         splash = sticker("GOOGLE GEMINI MINIS", 1.05, -2.75,
                          color=PINK, ink=DARK, scale=.68)
         self.phase(.32, FadeIn(title, shift=DOWN*.28))
         self.phase(.73, FadeIn(picture, scale=.88),
-                   FadeIn(zeno, shift=RIGHT*.22))
+                   zeno.animate.shift(UP*.08))
         self.phase(1, GrowFromCenter(splash),
                    FadeIn(caption(segment["caption"]).move_to(at(0, -5.45))))
 
     def global_rollout(self, segment):
+        zeno = self.corner_host()
         title = headline("GEMINI AGENT\nGOES GLOBAL",
                          y=5.1, size=83, height=2.0, color=PURPLE)
         image = official_visual("cloud_launch.png", y=.85)
@@ -138,9 +151,11 @@ class ZenoGeminiMinisBrief(ZenoDailyBrief):
         self.phase(.29, FadeIn(title, shift=DOWN*.25))
         self.phase(.72, FadeIn(picture, shift=UP*.24))
         self.phase(1, GrowFromCenter(date),
-                   FadeIn(caption(segment["caption"]).move_to(at(0, -5.45))))
+                   FadeIn(caption(segment["caption"]).move_to(at(0, -5.45))),
+                   zeno.animate.shift(UP * .10))
 
     def inbox(self, segment):
+        zeno = self.corner_host()
         title = headline("ONE CLICK.\nA WHOLE WORKFLOW.",
                          y=5.1, size=77, height=2.0, color=PURPLE)
         image = official_visual("gmail_ai_inbox.png", y=.95)
@@ -162,9 +177,11 @@ class ZenoGeminiMinisBrief(ZenoDailyBrief):
         self.phase(.28, FadeIn(title))
         self.phase(.74, FadeIn(picture, scale=.92), GrowArrow(arrow))
         self.phase(1, GrowFromCenter(source),
-                   FadeIn(caption(segment["caption"]).move_to(at(0, -5.45))))
+                   FadeIn(caption(segment["caption"]).move_to(at(0, -5.45))),
+                   zeno.animate.shift(UP * .10))
 
     def schedule(self, segment):
+        zeno = self.corner_host()
         title = headline("LET GEMINI\nCOORDINATE IT",
                          y=5.1, size=83, height=2.0, color=PURPLE)
         image = official_visual("schedule_meeting.png", y=.92)
@@ -184,7 +201,8 @@ class ZenoGeminiMinisBrief(ZenoDailyBrief):
         self.phase(.32, FadeIn(title))
         self.phase(.74, FadeIn(picture, shift=UP*.18))
         self.phase(1, GrowFromCenter(approval),
-                   FadeIn(caption(segment["caption"]).move_to(at(0, -5.45))))
+                   FadeIn(caption(segment["caption"]).move_to(at(0, -5.45))),
+                   zeno.animate.shift(UP * .10))
 
     def introduce_minis(self, segment):
         title = headline("MEET YOUR\nMINI AI TEAM",
@@ -199,13 +217,15 @@ class ZenoGeminiMinisBrief(ZenoDailyBrief):
         prompt = sticker("DESCRIBE A TASK • NO CODE", 0, -2.3,
                          color=PINK, ink=DARK, scale=.72)
         zeno = sprite(1.65, -2.35, -3.54, max_width=1.8)
+        self.add(zeno)
         self.phase(.30, FadeIn(title))
         self.phase(.76, LaggedStart(*[GrowFromCenter(a) for a in avatars],
                                     lag_ratio=.13), Create(connections))
-        self.phase(1, GrowFromCenter(prompt), FadeIn(zeno),
+        self.phase(1, GrowFromCenter(prompt), zeno.animate.shift(UP*.10),
                    FadeIn(caption(segment["caption"]).move_to(at(0, -5.45))))
 
     def team_minis(self, segment):
+        zeno = self.corner_host()
         title = headline("THIS AGENT HAS\nITS OWN WORK EMAIL",
                          y=5.03, size=76, height=1.95, color=PURPLE)
         bot = mini_avatar("TEAM MINI", -1.65, 1.40, .95)
@@ -228,9 +248,11 @@ class ZenoGeminiMinisBrief(ZenoDailyBrief):
                    FadeIn(email))
         self.phase(1, FadeIn(boundary), FadeIn(lock),
                    GrowFromCenter(note),
-                   FadeIn(caption(segment["caption"]).move_to(at(0, -5.45))))
+                   FadeIn(caption(segment["caption"]).move_to(at(0, -5.45))),
+                   zeno.animate.shift(UP * .10))
 
     def guardrails(self, segment):
+        zeno = self.corner_host()
         title = headline("AI NEEDS\nGUARDRAILS",
                          y=5.1, size=88, height=2.0, color=PURPLE)
         image = official_visual("gemini_admin_console.png", y=.94)
@@ -248,7 +270,8 @@ class ZenoGeminiMinisBrief(ZenoDailyBrief):
         self.phase(.27, FadeIn(title))
         self.phase(.72, FadeIn(picture, shift=UP*.25))
         self.phase(1, GrowFromCenter(approval),
-                   FadeIn(caption(segment["caption"]).move_to(at(0, -5.45))))
+                   FadeIn(caption(segment["caption"]).move_to(at(0, -5.45))),
+                   zeno.animate.shift(UP * .10))
 
     def signoff(self, segment):
         question = headline("WOULD YOU HIRE\nAN AI COWORKER?",
@@ -260,7 +283,8 @@ class ZenoGeminiMinisBrief(ZenoDailyBrief):
                        color=PINK, ink=DARK, scale=.90)
         brand = text("LEARN WITH OBSCURE", size=33, width=5.8,
                      height=.5, color=PURPLE).move_to(at(0, -4.0))
+        self.add(zeno)
         self.phase(.29, FadeIn(question), Create(ring))
-        self.phase(.75, FadeIn(zeno, scale=.82), GrowFromCenter(sign))
+        self.phase(.75, zeno.animate.shift(UP*.12), GrowFromCenter(sign))
         self.phase(1, FadeIn(brand),
                    FadeIn(caption(segment["caption"]).move_to(at(0, -5.45))))
