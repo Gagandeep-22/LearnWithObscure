@@ -368,7 +368,9 @@ class JavaInternalsPreview(Scene):
         run_shape = panel(1.15,.52,fill=PINK,stroke=PINK)
         run_label = label("RUN",20,color=DARK,width=.82,height=.3)
         run = VGroup(run_shape,run_label.move_to(run_shape))
-        run.move_to(editor.get_top()+DOWN*.27+RIGHT*3.65)
+        # Keep the button comfortably inset from the editor's top/right edge.
+        # Run belongs to the source-code view, not the later explanation cards.
+        run.move_to(editor.get_corner(UR)+LEFT*.96+DOWN*.49)
 
         obscure = mascot("student",2.28,-5.55,-1.47)
         zeno = mascot("robot",2.3,5.48,-1.48)
@@ -386,7 +388,8 @@ class JavaInternalsPreview(Scene):
         self.say("hook-04",Indicate(obscure,color=PINK,scale_factor=1.05))
         question = label("CPU  ≠  JAVA SOURCE",34,color=PURPLE,width=7.9,height=.68)
         question.move_to(UP*.08)
-        self.say("hook-05",FadeOut(code),FadeOut(filename),FadeIn(question))
+        self.say("hook-05",FadeOut(code),FadeOut(filename),FadeOut(run),
+                 FadeIn(question))
         self.say("hook-06",Indicate(question,color=PINK))
         journey=label("SOURCE  →  JAVAC  →  BYTECODE  →  JVM  →  CPU",
                       29,color=PURPLE,width=8.6,height=.66).move_to(question)
