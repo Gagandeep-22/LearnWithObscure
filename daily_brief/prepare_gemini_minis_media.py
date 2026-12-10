@@ -21,14 +21,15 @@ def main():
     MEDIA.mkdir(parents=True, exist_ok=True)
     for name, url in IMAGES.items():
         target = MEDIA / name
-        if target.is_file() and target.stat().st_size > 1000:
+        if (target.is_file() and target.stat().st_size > 1000
+                and target.open("rb").read(8) == bytes.fromhex("89504e470d0a1a0a")):
             print("Cached:", name)
             continue
         try:
             req = Request(url, headers={"User-Agent": "Mozilla/5.0"})
             with urlopen(req, timeout=30) as response:
                 data = response.read(18_000_001)
-            if len(data) > 18_000_000 or not data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+            if len(data) > 18_000_000 or not data.startswith(bytes.fromhex("89504e470d0a1a0a")):
                 raise ValueError("Not a valid <=18MB PNG")
             tmp = target.with_suffix(".part")
             tmp.write_bytes(data)
