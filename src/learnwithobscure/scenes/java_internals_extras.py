@@ -49,6 +49,21 @@ EXTRA_CUES = [
     ("extra-14", "student",
      "Now I get it! Whether it's one class or a big project, the same Java runtime ideas are underneath. That's actually pretty amazing.",
      "One class or many: the same core journey!"),
+    ("extra-15", "student",
+     "Wait, our flowchart reaches the CPU, but where does Hello, World actually appear? There must be something after those instructions run.",
+     "Where does the output appear?"),
+    ("extra-16", "robot",
+     "Exactly! As the CPU executes the program, Java's print stream writes the text to standard output. The runtime uses operating system input and output services, and a connected terminal displays the result.",
+     "Java output, standard output, terminal."),
+    ("extra-17", "student",
+     "So when I click Run, our Java example compiles and executes, and finally Hello, World appears in the console! We've come full circle.",
+     "Run to Hello, World! Full circle."),
+    ("extra-18", "student",
+     "And if you enjoyed understanding what really happens behind one click of Run, subscribe to Learn With Obscure! Zeno and I have more Java, coding, and computer science topics coming. See you in the next video!",
+     "Subscribe to Learn With Obscure for more!"),
+    ("extra-19", "robot",
+     "And tell us in the comments what we should explore next. Bye for now!",
+     "What should we explore next?"),
 ]
 
 
@@ -319,6 +334,90 @@ def _full_recap(scene):
     scene.wait(.35)
 
 
+
+
+def _output_full_circle(scene):
+    """Finish the *observable* execution path, then revisit the opening Run."""
+    scene.clear_stage()
+    _, PURPLE, _, PINK, WHITE, _, label, panel, framed_label, _ = _ui()
+    h, sub = _heading("WHAT HAPPENS AFTER THE CPU?",
+                      "The CPU executes instructions; the running program has effects")
+    cpu = _tile("CPU EXECUTION", "Runs native JVM / JIT code", -4.18,
+                y=.35, width=2.73, height=1.62, fill="#FCE7F1")
+    stream = _tile("JAVA PRINTSTREAM", "System.out.println", -1.39,
+                   y=.35, width=2.73, height=1.62)
+    output = _tile("STANDARD OUTPUT", "Runtime + OS I/O", 1.39,
+                   y=.35, width=2.73, height=1.62)
+    terminal = _tile("TERMINAL", "Displays printed text", 4.18,
+                     y=.35, width=2.73, height=1.62, fill="#FCE7F1")
+    arrows=VGroup(*[
+        Arrow(a.get_right(),b.get_left(),buff=.06,
+              color=PURPLE,stroke_width=3)
+        for a,b in zip((cpu,stream,output),(stream,output,terminal))
+    ])
+    note = framed_label("Illustrative chain of effects, not bytecode moving back from the CPU",
+                        10.20,.73,size=19).move_to(DOWN*1.53)
+    obscure, zeno = _cast()
+    scene.say("extra-15", FadeIn(h), FadeIn(sub), FadeIn(cpu),
+              FadeIn(obscure), FadeIn(zeno))
+    scene.say("extra-16", LaggedStart(FadeIn(stream),FadeIn(output),
+                                      FadeIn(terminal),lag_ratio=.25),
+              LaggedStart(*[GrowArrow(a) for a in arrows],lag_ratio=.25),
+              FadeIn(note),animation_seconds=2.0)
+
+    # Return to the *actual opening example*. Only show RUN alongside code.
+    scene.clear_stage()
+    h, sub = _heading("BACK WHERE WE STARTED",
+                      "One small Java program, a lot happening underneath")
+    editor = panel(9.17,2.23,fill=WHITE).move_to(UP*.73)
+    filename = label("HelloWorld.java", 21,PURPLE,width=3.1).move_to(
+        editor.get_top()+DOWN*.34+LEFT*3.0)
+    code = label('System.out.println("Hello, World!");', 27,
+                 width=7.92,height=.60,bold=False).move_to(
+                     editor.get_center()+DOWN*.26)
+    run_button = panel(1.08,.49,fill=PINK,stroke=PINK)
+    run_text = label("RUN",19,color=WHITE,width=.76,height=.28).move_to(run_button)
+    run = VGroup(run_button,run_text).move_to(
+        editor.get_corner(UR)+LEFT*.90+DOWN*.46)
+    console = panel(9.17,.79,fill="#30223D",stroke=PURPLE).move_to(
+        DOWN*1.18)
+    printout = label("Hello, World!",29,color=WHITE,bold=False).move_to(
+        console.get_center()+RIGHT*.04)
+    obscure,zeno=_cast()
+    scene.say("extra-17", FadeIn(h),FadeIn(sub),FadeIn(editor),
+              FadeIn(filename),FadeIn(code),FadeIn(run),FadeIn(console),
+              FadeIn(obscure),FadeIn(zeno),
+              Succession(Indicate(run,color=PURPLE,scale_factor=1.1),
+                         Write(printout)),
+              animation_seconds=2.9)
+
+
+def _subscribe_outro(scene):
+    """Obscure speaks the call to action, Zeno closes the lesson."""
+    scene.clear_stage()
+    _, PURPLE, _, PINK, WHITE, _, label, panel, framed_label, _ = _ui()
+    heading = label("JAVA EXPLAINED!",47,color=PURPLE,
+                    width=10.8,height=.85).move_to(UP*2.50)
+    sub = label("More coding mysteries with Obscure & Zeno Sensei",
+                25,width=10.8,height=.55,bold=False).move_to(UP*1.78)
+    obscure = _ui()[-1]("student",3.06,-5.02,-.55)
+    zeno = _ui()[-1]("robot",2.68,5.14,-.66)
+    shape=panel(6.10,1.03,fill=PINK,stroke=PINK).move_to(UP*.36)
+    subscribe=label("SUBSCRIBE",35,color=WHITE,
+                    width=5.2,height=.65).move_to(shape)
+    button=VGroup(shape,subscribe)
+    channel = label("LEARN WITH OBSCURE",28,color=PURPLE,
+                    width=7.2).move_to(DOWN*.71)
+    endnote=label("Which Java topic should we explore next?",
+                  23,width=9.5,height=.46,bold=False).move_to(DOWN*1.78)
+    scene.say("extra-18",FadeIn(heading),FadeIn(sub),FadeIn(obscure),
+              FadeIn(zeno),FadeIn(channel),GrowFromCenter(button),
+              animation_seconds=1.75)
+    scene.say("extra-19",FadeIn(endnote),Indicate(zeno,color=PINK,
+                                                   scale_factor=1.06))
+    scene.wait(.35)
+
+
 def play_extra_chapters(scene):
     _portability(scene)
     _conversion(scene)
@@ -327,3 +426,5 @@ def play_extra_chapters(scene):
     _jar_run(scene)
     _native_package(scene)
     _full_recap(scene)
+    _output_full_circle(scene)
+    _subscribe_outro(scene)
