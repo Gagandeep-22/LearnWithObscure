@@ -148,9 +148,11 @@ def _conversion(scene):
     obscure,zeno = _cast()
     scene.say("extra-03", FadeIn(h),FadeIn(sub),
               FadeIn(obscure),FadeIn(zeno),FadeIn(marker),
-              FadeIn(program),Succession(FadeIn(source),
-                                         TransformFromCopy(source,bytecode)),
-              animation_seconds=2.15)
+              FadeIn(program),Succession(
+                  FadeIn(source),
+                  TransformFromCopy(source,bytecode),
+                  Indicate(bytecode,color=PINK,scale_factor=1.03)),
+              animation_seconds=4.0)
     scene.say("extra-04", FadeIn(execution),
               Indicate(bytecode,color=PINK,scale_factor=1.02))
 
@@ -209,10 +211,11 @@ def _compile_package(scene):
                       9.2,.72,size=20).move_to(DOWN*1.55)
     obscure,zeno=_cast()
     scene.say("extra-07",FadeIn(h),FadeIn(sub),FadeIn(src),
-              FadeIn(obscure),FadeIn(zeno))
-    scene.say("extra-08",FadeIn(tool),FadeIn(files),
+              FadeIn(tool),FadeIn(files),
               GrowArrow(arrows[0]),GrowArrow(arrows[1]),FadeIn(note),
-              animation_seconds=1.8)
+              FadeIn(obscure),FadeIn(zeno),
+              animation_seconds=2.0)
+    scene.say("extra-08",Indicate(files,color=PINK))
 
 
 def _jar_run(scene):
@@ -234,11 +237,11 @@ def _jar_run(scene):
                         fill="#FCE7F1",size=24).move_to(DOWN*1.55)
     obscure,zeno=_cast()
     scene.say("extra-09",FadeIn(h),FadeIn(sub),
-              FadeIn(classes),FadeIn(jar),FadeIn(runtime),
-              FadeIn(arrows),FadeIn(output),
+              FadeIn(classes),FadeIn(jar),GrowArrow(arrows[0]),
               FadeIn(obscure),FadeIn(zeno),
-              animation_seconds=1.9)
-    scene.say("extra-10",Indicate(runtime,color=PINK))
+              animation_seconds=1.8)
+    scene.say("extra-10",FadeIn(runtime),GrowArrow(arrows[1]),
+              FadeIn(output),animation_seconds=1.5)
     scene.say("extra-11",Indicate(jar,color=PINK))
 
 
