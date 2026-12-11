@@ -188,7 +188,6 @@ def _project_sources(scene):
     scene.say("extra-06",LaggedStart(*[FadeIn(t) for t in source],
                                     lag_ratio=.20),FadeIn(arrows),
               FadeIn(package),animation_seconds=1.9)
-    scene.say("extra-07",Indicate(package,color=PINK))
 
 
 def _compile_package(scene):
@@ -209,9 +208,9 @@ def _compile_package(scene):
     note=framed_label("Maven or Gradle often handles this in real projects",
                       9.2,.72,size=20).move_to(DOWN*1.55)
     obscure,zeno=_cast()
-    scene.say("extra-08",FadeIn(h),FadeIn(sub),FadeIn(src),
+    scene.say("extra-07",FadeIn(h),FadeIn(sub),FadeIn(src),
               FadeIn(obscure),FadeIn(zeno))
-    scene.say("extra-09",FadeIn(tool),FadeIn(files),
+    scene.say("extra-08",FadeIn(tool),FadeIn(files),
               GrowArrow(arrows[0]),GrowArrow(arrows[1]),FadeIn(note),
               animation_seconds=1.8)
 
@@ -234,11 +233,12 @@ def _jar_run(scene):
     output=framed_label('OUTPUT: Hello, World!',7.1,.72,
                         fill="#FCE7F1",size=24).move_to(DOWN*1.55)
     obscure,zeno=_cast()
-    scene.say("extra-10",FadeIn(h),FadeIn(sub),
+    scene.say("extra-09",FadeIn(h),FadeIn(sub),
               FadeIn(classes),FadeIn(jar),FadeIn(runtime),
               FadeIn(arrows),FadeIn(output),
               FadeIn(obscure),FadeIn(zeno),
               animation_seconds=1.9)
+    scene.say("extra-10",Indicate(runtime,color=PINK))
     scene.say("extra-11",Indicate(jar,color=PINK))
 
 
