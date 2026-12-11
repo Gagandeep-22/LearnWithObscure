@@ -125,34 +125,52 @@ def _portability(scene):
 
 def _conversion(scene):
     scene.clear_stage()
-    _, PURPLE, _, PINK, _, _, label, _, framed_label, _ = _ui()
+    DARK, PURPLE, _, PINK, WHITE, CODE_FONT, label, panel, framed_label, _ = _ui()
     h, sub = _heading("WATCH JAVA CHANGE FORM",
-                      "The code and javap-style output, side by side")
+                      "One source statement expands into multiple JVM instructions")
     source = _codebox("App.java  /  main()",
                       'public static void main(String[] a) {\n'
                       '  System.out.println("Hi");\n'
-                      '}', -3.13, y=.42, width=5.55, height=2.45, font_size=19)
-    bytecode = _codebox("App.class  /  javap -c",
-                        '0: getstatic    // System.out\n'
-                        '3: ldc          // "Hi"\n'
-                        '5: invokevirtual// println\n'
-                        '8: return',
-                        3.13, y=.42, width=5.55, height=2.45, font_size=19)
-    marker = Arrow(source.get_right(),bytecode.get_left(),
-                   buff=.12,color=PURPLE,stroke_width=3)
-    program = framed_label("javac", 1.25, .51, fill="#FCE7F1",
-                           size=18).move_to(UP*.49)
+                      '}', -3.33, y=.42, width=5.35, height=2.45, font_size=19)
+
+    # Unlike a static flow box, individual javap instructions appear as
+    # copies morphing from the actual source code. The offsets have been
+    # checked with javac/javap for this exact print statement.
+    shell = panel(5.35, 2.45, fill=WHITE).move_to(RIGHT*3.33+UP*.42)
+    heading = label("App.class  /  javap -c", 22, PURPLE,
+                    width=4.92, height=.34).move_to(shell.get_top()+DOWN*.34)
+    instructions = (
+        '0: getstatic   // System.out',
+        '3: ldc         // "Hi"',
+        '5: invokevirtual // println',
+        '8: return',
+    )
+    rows = VGroup(*[
+        label(value,19,DARK,width=4.82,height=.29,bold=False,
+              font=CODE_FONT).move_to(shell.get_center()+UP*.43+DOWN*(.38*i))
+        for i,value in enumerate(instructions)
+    ])
+    bytecode = VGroup(shell,heading,rows)
+    marker = Arrow(source.get_right(),shell.get_left(),
+                   buff=.06,color=PURPLE,stroke_width=3)
+    program = framed_label("javac", 1.05, .50, fill="#FCE7F1",
+                           size=17).move_to(UP*.49)
     execution = framed_label(
-        "RUNTIME: JVM interpreter OR JIT-generated native code", 9.0, .74,
+        "RUNTIME: interpreter OR JIT-compiled native code", 9.2, .74,
         size=21, fill="#FCE7F1").move_to(DOWN*1.50)
-    obscure,zeno = _cast()
-    scene.say("extra-03", FadeIn(h),FadeIn(sub),
-              FadeIn(obscure),FadeIn(zeno),FadeIn(marker),
-              FadeIn(program),Succession(
+    obscure, zeno = _cast()
+    scene.say("extra-03",
+              FadeIn(h), FadeIn(sub), FadeIn(obscure), FadeIn(zeno),
+              Succession(
                   FadeIn(source),
-                  TransformFromCopy(source,bytecode),
-                  Indicate(bytecode,color=PINK,scale_factor=1.03)),
-              animation_seconds=4.0)
+                  FadeIn(shell), FadeIn(heading), GrowArrow(marker),
+                  FadeIn(program),
+                  LaggedStart(*[
+                      TransformFromCopy(source[2], item)
+                      for item in rows
+                  ], lag_ratio=.34),
+              ),
+              animation_seconds=5.1)
     scene.say("extra-04", FadeIn(execution),
               Indicate(bytecode,color=PINK,scale_factor=1.02))
 
