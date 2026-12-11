@@ -1,7 +1,7 @@
 # How Java Actually Works — video 01
 
-Status: **Execution-engine chapter committed, but not yet rendered or visually verified.** Four chapters: Run, javac/bytecode, JVM loading/linking/initialization, and JVM interpretation/JIT execution.
-Scope: the Run-button mystery; javac and the class file; `javap -c` bytecode; JVM loading, linking, initialization and resolution; then interpretation, adaptive JIT compilation, deoptimization and execution on the CPU.
+Status: **Seven additional visual follow-on scenes committed, not yet rendered or visually verified.** Core chapters cover Run, javac/bytecode, JVM loading/linking/initialization, and JVM interpretation/JIT execution; the follow-on now adds portability, transforming code, multi-class compilation, JAR packaging, optional native launcher packaging, and a full source-to-CPU flowchart.
+Scope: the Run-button mystery; javac and class files; `javap -c`; JVM loading, linking, initialization and resolution; interpretation, adaptive JIT, deoptimization and CPU execution; compatible JVM portability; then a compiled three-class project packaged as an executable JAR, optional `jpackage` launchers, and a complete flowchart.
 Target: 16:9 YouTube explainer. Duration must be checked after all narration is generated; this is not yet the completed upload master.
 
 ## Render an API-free, silent first look
@@ -23,7 +23,7 @@ To review at higher resolution use -pqh instead of -pql (still silent).
 uv run --env-file .env python scripts/prepare_java_internals_audio.py
 ~~~
 
-The revised voice preparation has 53 distinct dialogue cues (including 16 new execution cues). Its default max is 8 new clips
+The revised voice preparation has **67 distinct dialogue cues** (53 earlier cues plus 14 new follow-on cues). Its default max is 8 new clips
 per call and it waits at least 22 seconds between API requests. **Run it
 again** to generate any remaining clips. It caches per spoken line, so
 caption/layout changes will not consume TTS requests.
@@ -61,7 +61,7 @@ The same `JavaInternalsPreview` Manim scene now continues past `jvm-14` into **1
 
 ### Review the expanded preview
 
-Use the existing audio preparation script above repeatedly until all 53 clips are ready. For a quick silent layout pass without API calls:
+Use the existing audio preparation script above repeatedly until all 67 clips are ready. For a quick silent layout pass without API calls:
 
 ~~~powershell
 $env:LWO_DISABLE_VOICEOVER = "1"
@@ -120,11 +120,11 @@ Sources:
 - Keep the original Tech Scout and Zeno Shorts code untouched.
 - Avoid visual/audio claims of completion until the rendered preview is watched.
 
-## Next planned chapters (not yet implemented)
+## Remaining production work
 
-1. Why the same `.class` file can run on compatible JVMs across platforms.
-2. Return to Obscure's desk for an explanation in his own words; tease memory and garbage collection for a later dedicated video.
-3. Finish transitions, verify narration, and export the full upload master.
+1. Review the newly added visual chapter and fix any overlap, timing, or readability issues observed in the actual render.
+2. Return to Obscure's desk for a short closing scene, if the pacing merits it; tease memory and garbage collection as a later dedicated video.
+3. Verify voiceover sync, then create and visually inspect the high-quality upload master.
 
 ## Review checklist
 
@@ -142,3 +142,58 @@ Sources:
 - [ ] Render and visually review new execution chapter, including JIT and CPU paths
 - [ ] Build and review the remaining chapters
 - [ ] Produce full high-quality export and check end to end
+
+
+## New follow-on chapter: code transformation, packaging, and end-to-end recap (December 12, 2026)
+
+Source files:
+
+- `src/learnwithobscure/scenes/java_internals_extras.py` — adds seven illustrated sections and **14 distinct new narration cues** (`extra-01` to `extra-14`).
+- `src/learnwithobscure/scenes/java_internals_preview.py` — imports that module and plays it immediately after execution-engine recap. The original **53 dialogue cues and artwork are unchanged**.
+- `examples/java_internals_packaging/src/com/lwo/{App,Greeter,Formatter}.java` — real, compilable three-class reference project used in the demonstration.
+
+What viewers will now see:
+
+1. **Portability:** the same bytecode runs on distinct compatible Windows/Linux/macOS JVMs; CPU-specific native execution happens below the JVM boundary.
+2. **Code morphing into bytecode:** the actual `System.out.println("Hi")` statement visually expands into four `javap -c` instructions: bytecode offsets `0: getstatic`, `3: ldc`, `5: invokevirtual`, `8: return`. Checked against `javac` and `javap -c`. Do not depict native machine code as if it were directly derived one-to-one from source text.
+3. **A real three-class project:** `com.lwo.App` calls `Greeter.greet`, which calls `Formatter.addBang`; the project sources compile into three `.class` files within `out/com/lwo/`.
+4. **Packaging and execution:** classes and a `Main-Class: com.lwo.App` manifest are put into `hello-app.jar`, then `java -jar hello-app.jar` launches it using an installed compatible JVM. For larger apps, dependency handling and build tooling matter.
+5. **Native launcher (optional):** `jpackage` can produce a platform-specific application image or installer with a launcher and bundled Java runtime. A runnable JAR is not by itself a Windows `.exe`.
+6. **Full animated flowchart:** `.java sources → javac → .class bytecode → optional JAR → JVM loading/linking → interpretation or JIT → native execution → CPU`. A compatible runtime is required.
+
+The multi-class example was independently compiled and executed in a local JDK test, and `java -jar hello-app.jar` returned **`Hello, World!`**.
+
+To reproduce the Java sample from VS Code **PowerShell**, run from repository root:
+
+~~~powershell
+cd examples/java_internals_packaging
+javac -d out src/com/lwo/App.java src/com/lwo/Greeter.java src/com/lwo/Formatter.java
+jar --create --file hello-app.jar --main-class com.lwo.App -C out .
+java -jar hello-app.jar
+cd ../..
+~~~
+
+To render the **new silent animation** without using TTS credits:
+
+~~~powershell
+$env:LWO_DISABLE_VOICEOVER = "1"
+uv run --env-file .env manim --disable_caching -pql -o JavaInternals_v6_extras_silent.mp4 src/learnwithobscure/scenes/java_internals_preview.py JavaInternalsPreview
+Remove-Item Env:LWO_DISABLE_VOICEOVER -ErrorAction SilentlyContinue
+~~~
+
+To prepare **only missing voice clips** (previous matching WAVs remain cached), run repeatedly until the check succeeds, then render with sound:
+
+~~~powershell
+uv run --env-file .env python scripts/prepare_java_internals_audio.py
+uv run --env-file .env python scripts/prepare_java_internals_audio.py --check
+uv run --env-file .env manim --disable_caching -pqh -o JavaInternals_v6_extras_narrated.mp4 src/learnwithobscure/scenes/java_internals_preview.py JavaInternalsPreview
+~~~
+
+**Verification boundary:** the Java example was compiled and run, and GitHub code/cue links were checked. Manim and the project's character assets are not available in this execution environment; the expanded MP4 **has not** been rendered, watched, or audio-synced here. Treat the scene as a first reviewable code draft, not the upload master.
+
+Visual review priorities: watch text wrapping and character-safe margins in the four-node recap, code morphing timing, line readability on the three-class cards, and audio transitions between `exec-16` and `extra-01`. Check that all 67 narration clips exist before narrated rendering.
+
+References:
+- `jar` documentation: https://docs.oracle.com/en/java/javase/25/docs/specs/man/jar.html
+- `java` launcher documentation: https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html
+- `jpackage` documentation: https://docs.oracle.com/en/java/javase/25/docs/specs/man/jpackage.html
