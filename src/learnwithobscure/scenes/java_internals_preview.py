@@ -98,6 +98,9 @@ CUES.extend([
  ("exec-16","robot","Next, we'll see why the same class file can run on different computers, provided a compatible Java runtime is available.","Zeno Sensei: Next, Java portability!"),
 ])
 
+from learnwithobscure.scenes.java_internals_extras import EXTRA_CUES, play_extra_chapters
+CUES.extend(EXTRA_CUES)
+
 CUE_MAP = {cue[0]: cue for cue in CUES}
 assert len(CUE_MAP) == len(CUES), "Dialogue cue IDs must be unique."
 
@@ -274,6 +277,7 @@ class JavaInternalsPreview(Scene):
         self.compiler()
         self.jvm_loading()
         self.jvm_execution()
+        play_extra_chapters(self)
 
     def caption_for(self, cue):
         _, speaker, _, short = cue
@@ -294,7 +298,7 @@ class JavaInternalsPreview(Scene):
             step = 0
         elif cue_id.startswith("jvm-"):
             step = 3
-        elif cue_id.startswith("exec-"):
+        elif cue_id.startswith(("exec-", "extra-")):
             step = 4
         elif cue_id in ("compile-04b","compile-04c","compile-04d",
                         "compile-04e","compile-04f","compile-05","compile-06"):
