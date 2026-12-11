@@ -343,15 +343,15 @@ def _output_full_circle(scene):
     h, sub = _heading("WHAT HAPPENS AFTER THE CPU?",
                       "The CPU executes instructions; the running program has effects")
     cpu = _tile("CPU EXECUTION", "Runs native JVM / JIT code", -4.18,
-                y=.35, width=2.73, height=1.62, fill="#FCE7F1")
+                y=.35, width=2.48, height=1.62, fill="#FCE7F1")
     stream = _tile("JAVA PRINTSTREAM", "System.out.println", -1.39,
-                   y=.35, width=2.73, height=1.62)
+                   y=.35, width=2.48, height=1.62)
     output = _tile("STANDARD OUTPUT", "Runtime + OS I/O", 1.39,
-                   y=.35, width=2.73, height=1.62)
+                   y=.35, width=2.48, height=1.62)
     terminal = _tile("TERMINAL", "Displays printed text", 4.18,
-                     y=.35, width=2.73, height=1.62, fill="#FCE7F1")
+                     y=.35, width=2.48, height=1.62, fill="#FCE7F1")
     arrows=VGroup(*[
-        Arrow(a.get_right(),b.get_left(),buff=.06,
+        Arrow(a.get_right(),b.get_left(),buff=.04,
               color=PURPLE,stroke_width=3)
         for a,b in zip((cpu,stream,output),(stream,output,terminal))
     ])
