@@ -1,6 +1,6 @@
 # How Java Actually Works — video 01
 
-Status: **Seven additional visual follow-on scenes committed, not yet rendered or visually verified.** Core chapters cover Run, javac/bytecode, JVM loading/linking/initialization, and JVM interpretation/JIT execution; the follow-on now adds portability, transforming code, multi-class compilation, JAR packaging, optional native launcher packaging, and a full source-to-CPU flowchart.
+Status: **Nine additional visual follow-on scenes committed, not yet rendered or visually verified.** Core chapters cover Run, javac/bytecode, JVM loading/linking/initialization, and JVM interpretation/JIT execution; the follow-on now adds portability, transforming code, multi-class compilation, JAR packaging, optional native launcher packaging, and a full source-to-CPU flowchart.
 Scope: the Run-button mystery; javac and class files; `javap -c`; JVM loading, linking, initialization and resolution; interpretation, adaptive JIT, deoptimization and CPU execution; compatible JVM portability; then a compiled three-class project packaged as an executable JAR, optional `jpackage` launchers, and a complete flowchart.
 Target: 16:9 YouTube explainer. Duration must be checked after all narration is generated; this is not yet the completed upload master.
 
@@ -23,7 +23,7 @@ To review at higher resolution use -pqh instead of -pql (still silent).
 uv run --env-file .env python scripts/prepare_java_internals_audio.py
 ~~~
 
-The revised voice preparation has **67 distinct dialogue cues** (53 earlier cues plus 14 new follow-on cues). Its default max is 8 new clips
+The revised voice preparation has **72 distinct dialogue cues** (53 earlier cues plus 19 new follow-on cues). Its default max is 8 new clips
 per call and it waits at least 22 seconds between API requests. **Run it
 again** to generate any remaining clips. It caches per spoken line, so
 caption/layout changes will not consume TTS requests.
@@ -61,7 +61,7 @@ The same `JavaInternalsPreview` Manim scene now continues past `jvm-14` into **1
 
 ### Review the expanded preview
 
-Use the existing audio preparation script above repeatedly until all 67 clips are ready. For a quick silent layout pass without API calls:
+Use the existing audio preparation script above repeatedly until all 72 clips are ready. For a quick silent layout pass without API calls:
 
 ~~~powershell
 $env:LWO_DISABLE_VOICEOVER = "1"
@@ -144,11 +144,11 @@ Sources:
 - [ ] Produce full high-quality export and check end to end
 
 
-## New follow-on chapter: code transformation, packaging, and end-to-end recap (December 12, 2026)
+## New follow-on chapter: code transformation, packaging, end-to-end recap, and console-outro (December 12, 2026)
 
 Source files:
 
-- `src/learnwithobscure/scenes/java_internals_extras.py` — adds seven illustrated sections and **14 distinct new narration cues** (`extra-01` to `extra-14`).
+- `src/learnwithobscure/scenes/java_internals_extras.py` — adds nine illustrated sections and **19 distinct new narration cues** (`extra-01` to `extra-19`).
 - `src/learnwithobscure/scenes/java_internals_preview.py` — imports that module and plays it immediately after execution-engine recap. The original **53 dialogue cues and artwork are unchanged**.
 - `examples/java_internals_packaging/src/com/lwo/{App,Greeter,Formatter}.java` — real, compilable three-class reference project used in the demonstration.
 
@@ -160,6 +160,8 @@ What viewers will now see:
 4. **Packaging and execution:** classes and a `Main-Class: com.lwo.App` manifest are put into `hello-app.jar`, then `java -jar hello-app.jar` launches it using an installed compatible JVM. For larger apps, dependency handling and build tooling matter.
 5. **Native launcher (optional):** `jpackage` can produce a platform-specific application image or installer with a launcher and bundled Java runtime. A runnable JAR is not by itself a Windows `.exe`.
 6. **Full animated flowchart:** `.java sources → javac → .class bytecode → optional JAR → JVM loading/linking → interpretation or JIT → native execution → CPU`. A compatible runtime is required.
+7. **The full-circle payoff:** the CPU's native instructions run; Java's `System.out.println` writes to standard output through runtime and operating-system I/O services, and the connected terminal displays `Hello, World!`. The animation returns to Obscure's source-code editor, whose RUN button is only shown when code is visible.
+8. **Subscribe outro:** Obscure invites viewers to subscribe for more Java and computer-science explanations; Zeno Sensei asks which topic the audience would like next. Both retain their original assets and voice identities.
 
 The multi-class example was independently compiled and executed in a local JDK test, and `java -jar hello-app.jar` returned **`Hello, World!`**.
 
@@ -177,7 +179,7 @@ To render the **new silent animation** without using TTS credits:
 
 ~~~powershell
 $env:LWO_DISABLE_VOICEOVER = "1"
-uv run --env-file .env manim --disable_caching -pql -o JavaInternals_v6_extras_silent.mp4 src/learnwithobscure/scenes/java_internals_preview.py JavaInternalsPreview
+uv run --env-file .env manim --disable_caching -pql -o JavaInternals_v7_full_circle_silent.mp4 src/learnwithobscure/scenes/java_internals_preview.py JavaInternalsPreview
 Remove-Item Env:LWO_DISABLE_VOICEOVER -ErrorAction SilentlyContinue
 ~~~
 
@@ -186,14 +188,20 @@ To prepare **only missing voice clips** (previous matching WAVs remain cached), 
 ~~~powershell
 uv run --env-file .env python scripts/prepare_java_internals_audio.py
 uv run --env-file .env python scripts/prepare_java_internals_audio.py --check
-uv run --env-file .env manim --disable_caching -pqh -o JavaInternals_v6_extras_narrated.mp4 src/learnwithobscure/scenes/java_internals_preview.py JavaInternalsPreview
+uv run --env-file .env manim --disable_caching -pqh -o JavaInternals_v7_full_circle_narrated.mp4 src/learnwithobscure/scenes/java_internals_preview.py JavaInternalsPreview
 ~~~
 
 **Verification boundary:** the Java example was compiled and run, and GitHub code/cue links were checked. Manim and the project's character assets are not available in this execution environment; the expanded MP4 **has not** been rendered, watched, or audio-synced here. Treat the scene as a first reviewable code draft, not the upload master.
 
-Visual review priorities: watch text wrapping and character-safe margins in the four-node recap, code morphing timing, line readability on the three-class cards, and audio transitions between `exec-16` and `extra-01`. Check that all 67 narration clips exist before narrated rendering.
+Visual review priorities: watch text wrapping and character-safe margins in the four-node recap, code morphing timing, line readability on the three-class cards, and audio transitions between `exec-16` and `extra-01`, plus the new console-return and subscribe outro. Check that all 72 narration clips exist before narrated rendering.
 
 References:
 - `jar` documentation: https://docs.oracle.com/en/java/javase/25/docs/specs/man/jar.html
 - `java` launcher documentation: https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html
 - `jpackage` documentation: https://docs.oracle.com/en/java/javase/25/docs/specs/man/jpackage.html
+
+## End-card revision (December 12, 2026)
+
+The latest addition retains all 67 previous cues and adds five new cues (`extra-15` through `extra-19`), for **72 cues** in total. After the existing CPU recap, the animation shows the effects of the print call (`System.out.println` → standard output through runtime and OS I/O → terminal display). It then returns to `HelloWorld.java` with RUN correctly inset and displays `Hello, World!`. Obscure speaks the subscribe call to action for **Learn With Obscure**; Zeno asks what learners want to explore next. The outro follows the lesson rather than interrupting it. Voice cache keys for previously recorded lines are unchanged.
+
+**Preview verification still required:** Manim render, character and caption overlap, the timeline of printed text in the editor-return scene, and narration alignment for all five new clips. The latest code was committed to GitHub but no new MP4 was produced or watched in this execution environment.
