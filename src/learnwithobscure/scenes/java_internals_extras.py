@@ -146,9 +146,10 @@ def _conversion(scene):
         "RUNTIME: JVM interpreter OR JIT-generated native code", 9.0, .74,
         size=21, fill="#FCE7F1").move_to(DOWN*1.50)
     obscure,zeno = _cast()
-    scene.say("extra-03", FadeIn(h),FadeIn(sub),FadeIn(source),
+    scene.say("extra-03", FadeIn(h),FadeIn(sub),
               FadeIn(obscure),FadeIn(zeno),FadeIn(marker),
-              FadeIn(program),TransformFromCopy(source,bytecode),
+              FadeIn(program),Succession(FadeIn(source),
+                                         TransformFromCopy(source,bytecode)),
               animation_seconds=2.15)
     scene.say("extra-04", FadeIn(execution),
               Indicate(bytecode,color=PINK,scale_factor=1.02))
@@ -162,7 +163,8 @@ def _project_sources(scene):
     source = VGroup(
         _codebox("App.java",
                  'main(String[] args)\n'
-                 'println(Greeter.greet("World"));',
+                 'System.out.println(\n'
+                 '  Greeter.greet("World"));',
                  -3.57, y=.61, width=3.36, height=2.36, font_size=16),
         _codebox("Greeter.java",
                  'greet(String name)\n'
@@ -264,16 +266,16 @@ def _native_package(scene):
 
 def _full_recap(scene):
     scene.clear_stage()
-    _, PURPLE, _, PINK, _, _, label, _, framed_label, _ = _ui()
+    _, PURPLE, _, PINK, WHITE, _, label, _, framed_label, _ = _ui()
     h,sub=_heading("THE COMPLETE JAVA JOURNEY",
                    "A full project, from source code to instructions the CPU executes")
     top=VGroup(*[
-        framed_label(t,2.43,.88,size=21,fill="#FCE7F1" if i==3 else None)
+        framed_label(t,2.43,.88,size=21,fill="#FCE7F1" if i==3 else WHITE)
         for i,t in enumerate([".java sources","javac",".class bytecode","JAR (optional)"])
     ]).arrange(RIGHT,buff=.42).move_to(UP*1.24)
     # Bottom row reads from right to left to create a simple serpentine path.
     bottom=VGroup(*[
-        framed_label(t,2.43,.88,size=19,fill="#FCE7F1" if i==1 else None)
+        framed_label(t,2.43,.88,size=19,fill="#FCE7F1" if i==1 else WHITE)
         for i,t in enumerate(["CPU","Native execution","Interpret / JIT","JVM load / link"])
     ]).arrange(RIGHT,buff=.42).move_to(DOWN*.83)
     horizontal=VGroup()
