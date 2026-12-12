@@ -14,11 +14,11 @@ EXTRA_CUES = [
      "Okay, but can we actually watch code change form instead of seeing another row of arrows?",
      "Show me the code changing form!"),
     ("extra-03", "robot",
-     "Watch this print statement inside main. The Java compiler generates getstatic, ldc, invokevirtual and return. One Java statement becomes several bytecode operations, with return ending the method.",
-     "Java source becomes several JVM instructions."),
+     "We decoded the bytecode instructions earlier. Now watch that same Hello, World statement change form. Its class file contains getstatic, ldc, and invokevirtual for the print call, followed by return to finish main.",
+     "Watch Hello, World become JVM bytecode."),
     ("extra-04", "robot",
-     "At runtime, the JVM can interpret those instructions. It can also JIT compile frequently executed code to processor-specific native instructions. Those are separate execution strategies, not a literal translation shown here.",
-     "The interpreter and JIT are runtime strategies."),
+     "These are still JVM bytecode instructions, not processor machine code. The JVM interprets them or uses JIT-compiled code at runtime. Next, let's see how the same process scales to several Java files.",
+     "JVM runtime execution, then multi-class projects."),
     ("extra-05", "student",
      "Cool! But a real Java application has lots of classes. What happens to all those files?",
      "What about a project with many classes?"),
@@ -26,7 +26,7 @@ EXTRA_CUES = [
      "Let's use a tiny app with three Java files: App calls Greeter, and Greeter calls Formatter. They all belong to the same package.",
      "App calls Greeter, which calls Formatter."),
     ("extra-07", "robot",
-     "We compile the source files together. javac creates separate class files under the corresponding package directory. In larger projects, Maven or Gradle often automates compilation and packaging.",
+     "We compile the source files together. Java C creates separate class files under the corresponding package directory. In larger projects, Maven or Gradle often automates compilation and packaging.",
      "Three source files become three class files."),
     ("extra-08", "student",
      "So how do we turn all those compiled files into something easy to run and share?",
@@ -143,20 +143,21 @@ def _conversion(scene):
     DARK, PURPLE, _, PINK, WHITE, CODE_FONT, label, panel, framed_label, _ = _ui()
     h, sub = _heading("WATCH JAVA CHANGE FORM",
                       "One source statement expands into multiple JVM instructions")
-    source = _codebox("App.java  /  main()",
-                      'public static void main(String[] a) {\n'
-                      '  System.out.println("Hi");\n'
+    # Reuse the actual opening example, not a conflicting App.java / "Hi".
+    source = _codebox("HelloWorld.java  /  main()",
+                      'public static void main(String[] args) {\n'
+                      '  System.out.println("Hello, World!");\n'
                       '}', -3.33, y=.42, width=5.35, height=2.45, font_size=19)
 
     # Unlike a static flow box, individual javap instructions appear as
     # copies morphing from the actual source code. The offsets have been
     # checked with javac/javap for this exact print statement.
     shell = panel(5.35, 2.45, fill=WHITE).move_to(RIGHT*3.33+UP*.42)
-    heading = label("App.class  /  javap -c", 22, PURPLE,
+    heading = label("HelloWorld.class  /  javap -c", 22, PURPLE,
                     width=4.92, height=.34).move_to(shell.get_top()+DOWN*.34)
     instructions = (
         '0: getstatic   // System.out',
-        '3: ldc         // "Hi"',
+        '3: ldc         // "Hello, World!"',
         '5: invokevirtual // println',
         '8: return',
     )
@@ -165,11 +166,18 @@ def _conversion(scene):
               font=CODE_FONT).move_to(shell.get_center()+UP*.43+DOWN*(.38*i))
         for i,value in enumerate(instructions)
     ])
+    # Explicit draw order: the white panel must not obscure the instructions.
+    shell.set_z_index(-2)
+    heading.set_z_index(7)
+    rows.set_z_index(8, family=True)
     bytecode = VGroup(shell,heading,rows)
     marker = Arrow(source.get_right(),shell.get_left(),
                    buff=.06,color=PURPLE,stroke_width=3)
+    marker.set_z_index(3)
+    # Keep the decorative flying-code effect, but beneath the javac badge.
     program = framed_label("javac", 1.05, .50, fill="#FCE7F1",
                            size=17).move_to(UP*.49)
+    program.set_z_index(12, family=True)
     execution = framed_label(
         "RUNTIME: interpreter OR JIT-compiled native code", 9.2, .74,
         size=21, fill="#FCE7F1").move_to(DOWN*1.50)
@@ -178,14 +186,17 @@ def _conversion(scene):
               FadeIn(h), FadeIn(sub), FadeIn(obscure), FadeIn(zeno),
               Succession(
                   FadeIn(source),
-                  FadeIn(shell), FadeIn(heading), GrowArrow(marker),
-                  FadeIn(program),
+                  AnimationGroup(FadeIn(shell),FadeIn(heading),
+                                 GrowArrow(marker),FadeIn(program)),
                   LaggedStart(*[
                       TransformFromCopy(source[2], item)
                       for item in rows
                   ], lag_ratio=.34),
               ),
               animation_seconds=5.1)
+    # Nested transforms can leave target glyphs unregistered after cleanup.
+    # Re-add the real target rows to make the result persist throughout the cue.
+    scene.add(rows)
     scene.say("extra-04", FadeIn(execution),
               Indicate(bytecode,color=PINK,scale_factor=1.02))
 
