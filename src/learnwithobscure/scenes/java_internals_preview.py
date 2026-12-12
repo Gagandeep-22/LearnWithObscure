@@ -844,9 +844,9 @@ class JavaInternalsPreview(Scene):
                  Indicate(c2,color=PINK),animation_seconds=1.4)
         deopt = callout("Type B arrives → guard fails → DEOPTIMIZE",
                         width=9.2,fill="#FCE7F1")
-        fallback = CurvedArrow(c2.get_bottom()+DOWN*.04,
-                               interp.get_bottom()+DOWN*.04,
-                               angle=-PI/3,color=PINK,stroke_width=4)
+        fallback = CurvedArrow(c2.get_bottom()+LEFT*.40+DOWN*.07,
+                               interp.get_bottom()+RIGHT*.40+DOWN*.07,
+                               angle=-PI/7,color=PINK,stroke_width=4)
         self.say("exec-11a",ReplacementTransform(assumption,deopt),
                  Create(fallback),Indicate(interp,color=PINK),
                  animation_seconds=2.0)
