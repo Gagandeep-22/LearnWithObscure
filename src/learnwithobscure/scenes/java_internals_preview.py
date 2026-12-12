@@ -37,12 +37,12 @@ CUES = [
  ("hook-04","student","Well, my code just ran. So, yes?","Obscure: It ran... so yes?"),
  ("hook-05","robot","Not quite! The CPU executes machine instructions. It doesn't directly read Java source code.","Zeno Sensei: CPUs execute machine instructions."),
  ("hook-06","student","Then how did a line of Java become something the processor could execute?","Obscure: How does Java reach the CPU?"),
- ("hook-06a","robot","Good question! For this example, javac compiles the Java source into bytecode. Then the Java Virtual Machine loads and executes it. Let's explore each step.","Zeno Sensei: Source, compiler, bytecode, JVM."),
+ ("hook-06a","robot","Good question! For this example, Java C compiles the Java source into bytecode. Then the Java Virtual Machine loads and executes it. Let's explore each step.","Zeno Sensei: Source, compiler, bytecode, JVM."),
  ("hook-07","robot","First stop: the compiler. Let's see exactly what it creates.","Zeno Sensei: First stop: javac."),
  ("compile-01","student","We start with HelloWorld dot Java, right?","Obscure: Our source is HelloWorld.java."),
- ("compile-02","robot","Exactly. We run javac on the Java source file. It produces a class file containing Java Virtual Machine bytecode.","Zeno Sensei: javac produces a .class file."),
+ ("compile-02","robot","Exactly. We run Java C on the Java source file. It produces a class file containing Java Virtual Machine bytecode.","Zeno Sensei: javac produces a .class file."),
  ("compile-02a","robot","But compilation isn't a simple word replacement. The compiler parses your code and checks rules such as syntax, types, and method calls.","Zeno Sensei: Parse and check the source."),
- ("compile-02b","student","So if I pass the wrong type to a method, javac can stop with a compilation error?","Obscure: Type mistakes can stop compilation?"),
+ ("compile-02b","student","So if I pass the wrong type to a method, Java C can stop with a compilation error?","Obscure: Type mistakes can stop compilation?"),
  ("compile-02c","robot","Exactly! When compilation succeeds, HelloWorld dot class contains class information, constants, and bytecode instructions for methods. Not the original Java text.","Zeno Sensei: The class file stores JVM bytecode."),
  ("compile-03","student","So is that class file machine code my AMD or Intel processor can execute directly?","Obscure: Can a CPU execute a .class file?"),
  ("compile-04","robot","No. Those instructions are for the Java Virtual Machine, not a specific processor. The JVM runs them, for example by interpreting bytecode or compiling code just in time.","Zeno Sensei: Bytecode targets the JVM, not the CPU."),
@@ -52,7 +52,7 @@ CUES = [
  ("compile-04d","robot","Next, ldc loads the Hello, World string constant onto the JVM's operand stack.","ldc: load the string constant"),
  ("compile-04e","robot","Then invokevirtual calls println on that output stream and passes it the string.","invokevirtual: call println"),
  ("compile-04f","robot","Finally, return ends the main method. Our one Java statement became multiple JVM instructions!","return: finish main"),
- ("compile-05","student","Now I get it! The compiler checked my code and produced bytecode. The JVM, not javac, actually runs that bytecode.","Obscure: Compilation is not execution!"),
+ ("compile-05","student","Now I get it! The compiler checked my code and produced bytecode. The JVM, not Java C, actually runs that bytecode.","Obscure: Compilation is not execution!"),
  ("compile-06","robot","Exactly. Next, we'll go inside the JVM and see how those bytecode instructions get executed.","Zeno Sensei: Next stop: inside the JVM!"),
 ]
 
@@ -65,7 +65,7 @@ CUES.extend([
  ("jvm-03","student","Does that mean it loads every class in the whole application before starting?","Obscure: Does it load every class?"),
  ("jvm-04","robot","Not necessarily. Other classes can be loaded when they're needed, including during verification or while the program is running.","Zeno Sensei: Classes can be loaded on demand."),
  ("jvm-05","robot","After loading comes linking. One part is verification. The JVM checks whether the bytecode obeys its rules, including valid types and correct use of its operand stack.","Zeno Sensei: Verification checks bytecode rules."),
- ("jvm-06","student","Wait. Didn't javac already check my types when I compiled the source?","Obscure: Didn't javac check types?"),
+ ("jvm-06","student","Wait. Didn't Java C already check my types when I compiled the source?","Obscure: Didn't javac check types?"),
  ("jvm-07","robot","It did check the Java source. But the JVM might receive class files compiled elsewhere. Bytecode verification is a separate check, and it doesn't guarantee the program has no logical bugs.","Zeno Sensei: Source checks and bytecode checks differ."),
  ("jvm-08","robot","Linking also includes preparation. For an ordinary static integer field, preparation gives it the default value, zero, before its Java initializer runs.","Zeno Sensei: Preparation sets default values."),
  ("jvm-09","student","So, suppose a class declares static int lives equals three. Why would lives start at zero?","Obscure: Why zero before three?"),
@@ -85,12 +85,16 @@ CUES.extend([
  ("exec-03","robot","A program counter keeps track of the next instruction. The operand stack holds temporary values that the instructions use.","Zeno Sensei: Program counter and operand stack."),
  ("exec-04","student","So it can follow getstatic, ldc, invokevirtual, and return, one instruction at a time?","Obscure: It follows each bytecode instruction!"),
  ("exec-05","robot","Exactly. But when code runs frequently, a JVM such as HotSpot may compile it into native machine code for the current processor.","Zeno Sensei: Hot code may be JIT-compiled."),
- ("exec-06","student","Hang on. Isn't that the same compiler as javac?","Obscure: JIT and javac are different?"),
- ("exec-07","robot","They're different stages. javac produces portable bytecode before execution. Just in time compilation produces native machine code during runtime.","Zeno Sensei: javac first; JIT during runtime."),
- ("exec-08","robot","HotSpot can use tiered compilation. The interpreter and compilers called C1 and C2 can balance profiling, compilation cost, and optimization.","Zeno Sensei: HotSpot has multiple execution tiers."),
+ ("exec-06","student","Hang on. Isn't that the same compiler as Java C?","Obscure: JIT and javac are different?"),
+ ("exec-07","robot","They're different stages. Java C produces portable bytecode before execution. Just in time compilation produces native machine code during runtime.","Zeno Sensei: javac first; JIT during runtime."),
+ ("exec-08","robot","HotSpot can use several execution strategies. The interpreter starts quickly, running bytecode while the JVM observes which methods are used often.","Interpreter: quick startup and profiling."),
+ ("exec-08a","robot","C1 stands for the client compiler. It can compile often-used methods into native instructions relatively quickly, while collecting information for later optimizations.","C1: fast JIT compilation and profiling."),
+ ("exec-08b","robot","C2 is the server compiler, also called the optimizing compiler. It can spend more compilation time creating highly optimized native code for really hot methods.","C2: more aggressive optimization."),
+ ("exec-08c","robot","These are possible paths, not a mandatory Interpreter, C1, C2 sequence. The JVM chooses based on its configuration and what the program is doing.","Possible tiers, not a fixed sequence."),
  ("exec-09","student","So every Java method gets optimized immediately?","Obscure: Everything is optimized instantly?"),
  ("exec-10","robot","Not necessarily. Compiling takes time, not every method benefits, and frequently used code may warm up before more optimization happens.","Zeno Sensei: Optimization takes time."),
- ("exec-11","robot","If an optimization assumption stops being true, HotSpot may deoptimize and continue in a less optimized form or the interpreter.","Zeno Sensei: The JVM can deoptimize."),
+ ("exec-11","robot","For example, C2 might optimize a call assuming it keeps seeing the same kind of object. If a different object type appears, that assumption may fail.","When an optimization assumption changes."),
+ ("exec-11a","robot","HotSpot can then deoptimize, leaving the specialized native code and resuming along a safer path, such as the interpreter or a less optimized version.","Deoptimization: fall back safely."),
  ("exec-12","student","Then who finally executes those native instructions?","Obscure: Who runs the machine code?"),
  ("exec-13","robot","The CPU does. The JVM provides the execution environment and calls on operating system services for things such as input, output, and scheduling.","Zeno Sensei: Native instructions reach the CPU."),
  ("exec-14","student","So interpretation and JIT compiled execution both ultimately use the CPU?","Obscure: Both paths use the CPU?"),
@@ -615,33 +619,41 @@ class JavaInternalsPreview(Scene):
         )
         # Note: shell and text all share center x=-2.65 y=.48.
         sample_code[0].move_to(LEFT*2.65+UP*.48)
+        # Background behind all value layers: never cover the value transition.
         memory_shell = panel(4.35,2.12,fill="#FAF2FC")
-        memory_shell.move_to(RIGHT*2.64+UP*.48)
+        memory_shell.move_to(RIGHT*2.64+UP*.48).set_z_index(-2)
         memory_header = label("STATIC FIELD SLOT",24,color=PURPLE,
                               width=3.97,height=.38)
-        memory_header.move_to(memory_shell.get_top()+DOWN*.39)
+        memory_header.move_to(memory_shell.get_top()+DOWN*.39).set_z_index(3)
         before = framed_label("lives = 0",3.25,.63,fill=WHITE,
                               size=30).move_to(RIGHT*2.64+UP*.26)
+        before.set_z_index(5, family=True)
         after = framed_label("lives = 3",3.25,.63,
                              fill="#FCE1ED",stroke=PINK,
                              size=30).move_to(RIGHT*2.64+UP*.26)
+        after.set_z_index(5, family=True)
         before_caption = label("PREPARATION",21,color=PURPLE,
                                height=.40).move_to(RIGHT*2.64+DOWN*.40)
+        before_caption.set_z_index(5)
         after_caption = label("INITIALIZATION",21,color=PURPLE,
                               height=.40).move_to(RIGHT*2.64+DOWN*.40)
+        after_caption.set_z_index(5)
         arrow = Arrow(sample_code.get_right(),memory_shell.get_left(),
                       buff=.17,stroke_width=5,color=PINK)
         obscure = mascot("student",1.65,-5.80,-1.67)
         zeno = mascot("robot",1.65,5.80,-1.67)
         change = Succession(
             AnimationGroup(FadeIn(before),FadeIn(before_caption)),
-            AnimationGroup(ReplacementTransform(before,after),
-                           ReplacementTransform(before_caption,after_caption))
+            AnimationGroup(FadeOut(before),FadeOut(before_caption),
+                           FadeIn(after),FadeIn(after_caption))
         )
         self.say("jvm-10",FadeIn(h),FadeIn(sub),FadeIn(sample_code),
                  FadeIn(memory_shell),FadeIn(memory_header),GrowArrow(arrow),
                  change,FadeIn(obscure),FadeIn(zeno),
-                 animation_seconds=2.65)
+                 animation_seconds=3.10)
+        # A nested Succession can otherwise lose the final mobjects during
+        # Manim cleanup. Explicitly retain the initialized field and caption.
+        self.add(after,after_caption)
         self.say("jvm-11",Indicate(after,color=PINK))
 
         # Symbolic reference -> resolved runtime field metadata. The subsequent
@@ -776,31 +788,68 @@ class JavaInternalsPreview(Scene):
         self.say("exec-07",FadeIn(timeline),Indicate(javac,color=PINK),
                  Indicate(jit,color=PINK))
 
-        # HotSpot has options, not a compulsory linear progression.
+        # HotSpot can choose different execution paths; no mandatory
+        # interpreter -> C1 -> C2 pipeline. Every visual beat follows its
+        # corresponding spoken explanation, with arrows remaining on screen.
         self.clear_stage()
         h,sub = header("HOTSPOT ADAPTS",
-                       "Illustrative execution tiers, not a fixed timeline")
-        interp = box("INTERPRETER","quick startup;\nbytecode execution",-3.76,
-                     width=3.30)
-        c1 = box("C1","faster compilation;\nprofiling options",0,
-                 width=3.30,fill="#FCE7F1")
-        c2 = box("C2","more aggressive\noptimization",3.76,width=3.30)
-        note = callout("Runtime profiling can guide optimization",
-                       width=9.05)
+                       "Execution choices guided by runtime profiling")
+        interp = box("INTERPRETER","runs bytecode now;\ncollects observations",
+                     -3.76,width=3.30)
+        c1 = box("C1 / CLIENT","fast JIT compilation;\nprofiling support",
+                 0,width=3.30,fill="#FCE7F1")
+        c2 = box("C2 / SERVER","more time for\ndeep optimization",
+                 3.76,width=3.30)
+        bytecode_source = framed_label("FREQUENTLY EXECUTED BYTECODE",
+                                        4.55,.55,fill=WHITE,size=21
+                                        ).move_to(UP*1.72)
+        path_interp = Arrow(bytecode_source.get_bottom()+LEFT*1.72,
+                            interp.get_top(),buff=.07,color=PURPLE,
+                            stroke_width=3.8)
+        path_c1 = Arrow(bytecode_source.get_bottom(),
+                        c1.get_top(),buff=.07,color=PINK,stroke_width=3.8)
+        path_c2 = Arrow(bytecode_source.get_bottom()+RIGHT*1.72,
+                        c2.get_top(),buff=.07,color=PURPLE,
+                        stroke_width=3.8)
+        note = callout("INTERPRETER: immediate execution + observations",
+                       width=9.2)
         obscure,zeno = cast()
         self.say("exec-08",FadeIn(h),FadeIn(sub),
-                 LaggedStart(FadeIn(interp),FadeIn(c1),FadeIn(c2),
-                             lag_ratio=.25),FadeIn(note),
-                 FadeIn(obscure),FadeIn(zeno),animation_seconds=1.9)
+                 FadeIn(bytecode_source),FadeIn(interp),
+                 GrowArrow(path_interp),FadeIn(note),
+                 FadeIn(obscure),FadeIn(zeno),animation_seconds=2.2)
+        c1note = callout("C1: lower compile cost; gather profiling data",
+                         width=9.2,fill="#FCE7F1")
+        self.say("exec-08a",FadeIn(c1),GrowArrow(path_c1),
+                 ReplacementTransform(note,c1note),
+                 Indicate(c1,color=PINK),animation_seconds=2.1)
+        c2note = callout("C2: more optimization for code that stays hot",
+                         width=9.2,fill="#FCE7F1")
+        self.say("exec-08b",FadeIn(c2),GrowArrow(path_c2),
+                 ReplacementTransform(c1note,c2note),
+                 Indicate(c2,color=PINK),animation_seconds=2.1)
+        paths_note = callout("ALTERNATIVE PATHS  /  not a required sequence",
+                             width=9.2)
+        self.say("exec-08c",ReplacementTransform(c2note,paths_note),
+                 Indicate(bytecode_source,color=PINK),
+                 animation_seconds=1.3)
         self.say("exec-09",Indicate(c2,color=PINK))
         warm = callout("WARM-UP: compilation has a cost",
-                       width=8.8,fill="#FCE7F1")
-        self.say("exec-10",ReplacementTransform(note,warm),
-                 Indicate(c1,color=PINK))
-        deopt = callout("DEOPTIMIZE: return to a safer execution path",
+                       width=9.2,fill="#FCE7F1")
+        self.say("exec-10",ReplacementTransform(paths_note,warm),
+                 Indicate(c1,color=PINK),animation_seconds=1.5)
+        assumption = callout("C2 GUARD: observed object type = A",
+                             width=9.2,fill="#FCE7F1")
+        self.say("exec-11",ReplacementTransform(warm,assumption),
+                 Indicate(c2,color=PINK),animation_seconds=1.4)
+        deopt = callout("Type B arrives → guard fails → DEOPTIMIZE",
                         width=9.2,fill="#FCE7F1")
-        self.say("exec-11",ReplacementTransform(warm,deopt),
-                 Indicate(interp,color=PINK))
+        fallback = CurvedArrow(c2.get_bottom()+DOWN*.04,
+                               interp.get_bottom()+DOWN*.04,
+                               angle=-PI/3,color=PINK,stroke_width=4)
+        self.say("exec-11a",ReplacementTransform(assumption,deopt),
+                 Create(fallback),Indicate(interp,color=PINK),
+                 animation_seconds=2.0)
 
         # Interpreter software and JIT-generated code both execute as native
         # CPU instructions. OS and JVM provide runtime services.
