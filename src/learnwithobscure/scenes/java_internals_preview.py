@@ -295,7 +295,8 @@ class JavaInternalsPreview(Scene):
                         height=.52, bold=False).move_to(shape.get_center()+RIGHT*.72)
         return VGroup(shape, name, message).set_z_index(22)
 
-    def say(self, cue_id, *animations, animation_seconds=None):
+    def say(self, cue_id, *animations, animation_seconds=None,
+            timed_beats=None):
         cue = CUE_MAP[cue_id]
         new_caption = self.caption_for(cue)
         visuals = list(animations)
@@ -341,6 +342,24 @@ class JavaInternalsPreview(Scene):
         if visuals:
             planned = .72 if animation_seconds is None else animation_seconds
             self.play(*visuals, run_time=min(planned, max(.2, total-.14)))
+        # Schedule later transitions as separate Scene.play calls. Manim
+        # may add later objects too early inside a nested Succession.
+        # Fractions are relative to the matching recorded WAV duration.
+        for fraction, duration, make_animations in (timed_beats or ()):
+            if not 0 <= fraction < 1:
+                raise ValueError("A timed beat must start within its cue.")
+            until_beat = start + total*fraction - self.time
+            if until_beat > 0:
+                self.wait(ceil(until_beat*config.frame_rate) /
+                          config.frame_rate)
+            remaining_for_animation = total - (self.time-start) - .10
+            if remaining_for_animation < .15:
+                raise ValueError("Cue too short for scheduled animation: " +
+                                 cue_id)
+            beat_animations = (make_animations() if callable(make_animations)
+                               else make_animations)
+            self.play(*beat_animations,
+                      run_time=min(duration, remaining_for_animation))
         remainder = total - (self.time-start)
         if remainder > 0:
             self.wait(ceil(remainder * config.frame_rate)/config.frame_rate)
@@ -622,7 +641,7 @@ class JavaInternalsPreview(Scene):
         sample_code[0].move_to(LEFT*2.65+UP*.48)
         # Background behind all value layers: never cover the value transition.
         memory_shell = panel(4.35,2.12,fill="#FAF2FC")
-        memory_shell.move_to(RIGHT*2.64+UP*.48).set_z_index(-2)
+        memory_shell.move_to(RIGHT*2.64+UP*.48).set_z_index(1)
         memory_header = label("STATIC FIELD SLOT",24,color=PURPLE,
                               width=3.97,height=.38)
         memory_header.move_to(memory_shell.get_top()+DOWN*.39).set_z_index(3)
@@ -643,17 +662,20 @@ class JavaInternalsPreview(Scene):
                       buff=.17,stroke_width=5,color=PINK)
         obscure = mascot("student",1.65,-5.80,-1.67)
         zeno = mascot("robot",1.65,5.80,-1.67)
-        change = Succession(
-            AnimationGroup(FadeIn(before),FadeIn(before_caption)),
-            AnimationGroup(FadeOut(before),FadeOut(before_caption),
-                           FadeIn(after),FadeIn(after_caption))
-        )
+        # The preparation field enters with its panel. Hold zero until Zeno
+        # reaches "its field initializer assigns three", then transition.
+        # Separate plays avoid premature appearance during a Succession.
         self.say("jvm-10",FadeIn(h),FadeIn(sub),FadeIn(sample_code),
                  FadeIn(memory_shell),FadeIn(memory_header),GrowArrow(arrow),
-                 change,FadeIn(obscure),FadeIn(zeno),
-                 animation_seconds=3.10)
-        # A nested Succession can otherwise lose the final mobjects during
-        # Manim cleanup. Explicitly retain the initialized field and caption.
+                 FadeIn(before),FadeIn(before_caption),
+                 FadeIn(obscure),FadeIn(zeno),animation_seconds=1.25,
+                 timed_beats=[
+                     (.60,.78,lambda: [
+                         ReplacementTransform(before,after),
+                         ReplacementTransform(before_caption,after_caption),
+                     ]),
+                 ])
+        # Explicitly retain the initialized field through the next cue.
         self.add(after,after_caption)
         self.say("jvm-11",Indicate(after,color=PINK))
 
