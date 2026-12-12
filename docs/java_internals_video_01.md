@@ -23,7 +23,7 @@ To review at higher resolution use -pqh instead of -pql (still silent).
 uv run --env-file .env python scripts/prepare_java_internals_audio.py
 ~~~
 
-The revised voice preparation has **72 distinct dialogue cues** (53 earlier cues plus 19 new follow-on cues). Its default max is 8 new clips
+The revised voice preparation has **76 distinct dialogue cues** (57 core cues plus 19 follow-on cues). Its default max is 8 new clips
 per call and it waits at least 22 seconds between API requests. **Run it
 again** to generate any remaining clips. It caches per spoken line, so
 caption/layout changes will not consume TTS requests.
@@ -61,7 +61,7 @@ The same `JavaInternalsPreview` Manim scene now continues past `jvm-14` into **1
 
 ### Review the expanded preview
 
-Use the existing audio preparation script above repeatedly until all 72 clips are ready. For a quick silent layout pass without API calls:
+Use the existing audio preparation script above repeatedly until all 76 clips are ready. For a quick silent layout pass without API calls:
 
 ~~~powershell
 $env:LWO_DISABLE_VOICEOVER = "1"
@@ -193,7 +193,7 @@ uv run --env-file .env manim --disable_caching -pqh -o JavaInternals_v7_full_cir
 
 **Verification boundary:** the Java example was compiled and run, and GitHub code/cue links were checked. Manim and the project's character assets are not available in this execution environment; the expanded MP4 **has not** been rendered, watched, or audio-synced here. Treat the scene as a first reviewable code draft, not the upload master.
 
-Visual review priorities: watch text wrapping and character-safe margins in the four-node recap, code morphing timing, line readability on the three-class cards, and audio transitions between `exec-16` and `extra-01`, plus the new console-return and subscribe outro. Check that all 72 narration clips exist before narrated rendering.
+Visual review priorities: watch text wrapping and character-safe margins in the four-node recap, code morphing timing, line readability on the three-class cards, and audio transitions between `exec-16` and `extra-01`, plus the new console-return and subscribe outro. Check that all 76 narration clips exist before narrated rendering.
 
 References:
 - `jar` documentation: https://docs.oracle.com/en/java/javase/25/docs/specs/man/jar.html
@@ -205,3 +205,28 @@ References:
 The latest addition retains all 67 previous cues and adds five new cues (`extra-15` through `extra-19`), for **72 cues** in total. After the existing CPU recap, the animation shows the effects of the print call (`System.out.println` → standard output through runtime and OS I/O → terminal display). It then returns to `HelloWorld.java` with RUN correctly inset and displays `Hello, World!`. Obscure speaks the subscribe call to action for **Learn With Obscure**; Zeno asks what learners want to explore next. The outro follows the lesson rather than interrupting it. Voice cache keys for previously recorded lines are unchanged.
 
 **Preview verification still required:** Manim render, character and caption overlap, the timeline of printed text in the editor-return scene, and narration alignment for all five new clips. The latest code was committed to GitHub but no new MP4 was produced or watched in this execution environment.
+
+
+## December 13 final-review corrections (source updated; render pending)
+
+The December 13 review changes were implemented in `src/learnwithobscure/scenes/java_internals_preview.py` and `src/learnwithobscure/scenes/java_internals_extras.py`:
+
+1. **00:47 in the reviewed v7 video**: Spoken compiler command is now `Java C` (pronounced “Java see”). On-screen code remains `javac`.
+2. **~03:53 Step 4 / Initialize**: The `lives = 3` and `INITIALIZATION` visual elements now have explicit foreground z-order and are retained after the transition. Verify they remain readable for the cue.
+3. **~06:06 HotSpot Adapts**: Added individual interpreter, C1/client, C2/server, possible-paths and guarded-deoptimization narration beats. Corresponding visuals and arrows now advance cue by cue. These are possible runtime strategies, **not** a mandatory interpreter → C1 → C2 sequence.
+4. **~07:08 Watch Java Change Form**: The right panel's bytecode output now has foreground z-order and is explicitly retained after source-to-bytecode transform. The moving-code effect and `javac` badge remain; check for unobstructed final output.
+5. **Consistency / duplication**: The early compiler explanation is kept. The later animated bytecode scene now builds on that earlier walkthrough using `HelloWorld.java`, `HelloWorld.class`, and `"Hello, World!"`, rather than `App.java` printing `"Hi"`. The distinct `App / Greeter / Formatter` multi-class example is intentionally retained to illustrate a larger project.
+
+**Static code check:** all 76 narration cue IDs are unique and referenced by corresponding scene calls. No Manim video render or audio playback has been validated in this execution environment.
+
+**Required acceptance test** (PowerShell, repository root; generate missing audio in batches until check passes):
+
+```powershell
+uv run --env-file .env python scripts/prepare_java_internals_audio.py --check
+uv run --env-file .env python scripts/prepare_java_internals_audio.py --max-new 8
+uv run --env-file .env python scripts/prepare_java_internals_audio.py --max-new 8
+uv run --env-file .env python scripts/prepare_java_internals_audio.py --check
+uv run --env-file .env manim --disable_caching -pqh -o JavaInternals_v8_review_narrated.mp4 src/learnwithobscure/scenes/java_internals_preview.py JavaInternalsPreview
+```
+
+Only run missing-audio generation as needed; two `--max-new 8` batches cover the expected 16 new/modified narration clips if the previous v7 set is already cached. If older WAVs are absent, additional batches may be required. The screenshot timestamps refer to the earlier v7 render, and **may shift after updated narration**. Inspect the five named scenes in the new render, especially static-field text persistence, the HotSpot timing, and bytecode readability, before publishing.
