@@ -788,68 +788,68 @@ class JavaInternalsPreview(Scene):
         self.say("exec-07",FadeIn(timeline),Indicate(javac,color=PINK),
                  Indicate(jit,color=PINK))
 
-        # HotSpot can choose different execution paths; no mandatory
-        # interpreter -> C1 -> C2 pipeline. Every visual beat follows its
-        # corresponding spoken explanation, with arrows remaining on screen.
+        # Three stable cards: all visible from the first beat, then emphasize
+        # the card Zeno is explaining. Do not FadeIn and Indicate the same
+        # mobject simultaneously (Manim may remove it at animation cleanup).
+        # No horizontal arrows cluttering the code/tiers relationship.
         self.clear_stage()
         h,sub = header("HOTSPOT ADAPTS",
                        "Execution choices guided by runtime profiling")
         interp = box("INTERPRETER","runs bytecode now;\ncollects observations",
-                     -3.76,width=3.30)
+                     -3.76,y=.16,width=3.30)
         c1 = box("C1 / CLIENT","fast JIT compilation;\nprofiling support",
-                 0,width=3.30,fill="#FCE7F1")
+                 0,y=.16,width=3.30,fill="#FCE7F1")
         c2 = box("C2 / SERVER","more time for\ndeep optimization",
-                 3.76,width=3.30)
-        bytecode_source = framed_label("FREQUENTLY EXECUTED BYTECODE",
+                 3.76,y=.16,width=3.30)
+        for card in (interp,c1,c2):
+            card.set_z_index(4,family=True)
+        bytecode_source = framed_label("BYTECODE INSIDE THE JVM",
                                         4.55,.55,fill=WHITE,size=21
-                                        ).move_to(UP*1.72)
-        path_interp = Arrow(bytecode_source.get_bottom()+LEFT*1.72,
-                            interp.get_top(),buff=.07,color=PURPLE,
-                            stroke_width=3.8)
-        path_c1 = Arrow(bytecode_source.get_bottom(),
-                        c1.get_top(),buff=.07,color=PINK,stroke_width=3.8)
-        path_c2 = Arrow(bytecode_source.get_bottom()+RIGHT*1.72,
-                        c2.get_top(),buff=.07,color=PURPLE,
-                        stroke_width=3.8)
+                                        ).move_to(UP*1.69)
+        bytecode_source.set_z_index(5,family=True)
         note = callout("INTERPRETER: immediate execution + observations",
                        width=9.2)
         obscure,zeno = cast()
+        # Show all three tiers immediately so the audience always has context.
         self.say("exec-08",FadeIn(h),FadeIn(sub),
-                 FadeIn(bytecode_source),FadeIn(interp),
-                 GrowArrow(path_interp),FadeIn(note),
-                 FadeIn(obscure),FadeIn(zeno),animation_seconds=2.2)
+                 FadeIn(bytecode_source),
+                 FadeIn(interp),FadeIn(c1),FadeIn(c2),
+                 FadeIn(note),FadeIn(obscure),FadeIn(zeno),
+                 animation_seconds=2.2)
+        # Explicit persistence protects panel visibility through later cues.
+        self.add(interp,c1,c2)
         c1note = callout("C1: lower compile cost; gather profiling data",
                          width=9.2,fill="#FCE7F1")
-        self.say("exec-08a",FadeIn(c1),GrowArrow(path_c1),
-                 ReplacementTransform(note,c1note),
-                 Indicate(c1,color=PINK),animation_seconds=2.1)
+        self.say("exec-08a",ReplacementTransform(note,c1note),
+                 Circumscribe(c1,color=PINK,run_time=1.0),
+                 animation_seconds=1.5)
         c2note = callout("C2: more optimization for code that stays hot",
                          width=9.2,fill="#FCE7F1")
-        self.say("exec-08b",FadeIn(c2),GrowArrow(path_c2),
-                 ReplacementTransform(c1note,c2note),
-                 Indicate(c2,color=PINK),animation_seconds=2.1)
+        self.say("exec-08b",ReplacementTransform(c1note,c2note),
+                 Circumscribe(c2,color=PINK,run_time=1.0),
+                 animation_seconds=1.5)
         paths_note = callout("ALTERNATIVE PATHS  /  not a required sequence",
                              width=9.2)
         self.say("exec-08c",ReplacementTransform(c2note,paths_note),
-                 Indicate(bytecode_source,color=PINK),
-                 animation_seconds=1.3)
-        self.say("exec-09",Indicate(c2,color=PINK))
+                 Circumscribe(VGroup(interp,c1,c2),color=PINK,run_time=.85),
+                 animation_seconds=1.4)
+        self.say("exec-09",Circumscribe(c2,color=PINK,run_time=.75))
         warm = callout("WARM-UP: compilation has a cost",
                        width=9.2,fill="#FCE7F1")
         self.say("exec-10",ReplacementTransform(paths_note,warm),
-                 Indicate(c1,color=PINK),animation_seconds=1.5)
+                 Circumscribe(c1,color=PINK,run_time=.85),
+                 animation_seconds=1.35)
         assumption = callout("C2 GUARD: observed object type = A",
                              width=9.2,fill="#FCE7F1")
         self.say("exec-11",ReplacementTransform(warm,assumption),
-                 Indicate(c2,color=PINK),animation_seconds=1.4)
+                 Circumscribe(c2,color=PINK,run_time=.85),
+                 animation_seconds=1.3)
         deopt = callout("Type B arrives → guard fails → DEOPTIMIZE",
                         width=9.2,fill="#FCE7F1")
-        fallback = CurvedArrow(c2.get_bottom()+LEFT*.40+DOWN*.07,
-                               interp.get_bottom()+RIGHT*.40+DOWN*.07,
-                               angle=-PI/7,color=PINK,stroke_width=4)
         self.say("exec-11a",ReplacementTransform(assumption,deopt),
-                 Create(fallback),Indicate(interp,color=PINK),
-                 animation_seconds=2.0)
+                 Circumscribe(c2,color=PINK,run_time=.65),
+                 Circumscribe(interp,color=PINK,run_time=.75),
+                 animation_seconds=1.4)
 
         # Interpreter software and JIT-generated code both execute as native
         # CPU instructions. OS and JVM provide runtime services.
