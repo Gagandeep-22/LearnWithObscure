@@ -23,8 +23,8 @@ EXTRA_CUES = [
      "Cool! But a real Java application has lots of classes. What happens to all those files?",
      "What about a project with many classes?"),
     ("extra-06", "robot",
-     "Let's use a tiny app with three Java files: App calls Greeter, and Greeter calls Formatter. They all belong to the same package.",
-     "App calls Greeter, which calls Formatter."),
+     "Let's use a tiny app with three Java files. App calls Greeter, and Greeter calls Formatter. All three belong to the package named com dot L W O. That package maps to the com slash L W O folder structure shown below.",
+     "Three Java classes in package com.lwo."),
     ("extra-07", "robot",
      "We compile the source files together. Java C creates separate class files under the corresponding package directory. In larger projects, Maven or Gradle often automates compilation and packaging.",
      "Three source files become three class files."),
@@ -166,25 +166,29 @@ def _conversion(scene):
               font=CODE_FONT).move_to(shell.get_center()+UP*.43+DOWN*(.38*i))
         for i,value in enumerate(instructions)
     ])
-    # Explicit draw order: the white panel must not obscure the instructions.
-    shell.set_z_index(-2)
-    heading.set_z_index(7)
-    rows.set_z_index(8, family=True)
+    # Explicit foreground order, without a negative z-index for panel
+    # backgrounds. Stage the scene as: header -> source -> target shell ->
+    # code transforming. The output text must never appear before its shell.
+    source[0].set_z_index(1)
+    source[1].set_z_index(4)
+    source[2].set_z_index(4)
+    shell.set_z_index(1)
+    heading.set_z_index(5)
+    rows.set_z_index(6, family=True)
     bytecode = VGroup(shell,heading,rows)
     marker = Arrow(source.get_right(),shell.get_left(),
-                   buff=.06,color=PURPLE,stroke_width=3)
-    marker.set_z_index(3)
-    # Keep the decorative flying-code effect, but beneath the javac badge.
+                   buff=.06,color=PURPLE,stroke_width=3).set_z_index(3)
     program = framed_label("javac", 1.05, .50, fill="#FCE7F1",
                            size=17).move_to(UP*.49)
-    program.set_z_index(12, family=True)
+    program.set_z_index(8, family=True)
     execution = framed_label(
         "RUNTIME: interpreter OR JIT-compiled native code", 9.2, .74,
         size=21, fill="#FCE7F1").move_to(DOWN*1.50)
     obscure, zeno = _cast()
     scene.say("extra-03",
-              FadeIn(h), FadeIn(sub), FadeIn(obscure), FadeIn(zeno),
               Succession(
+                  AnimationGroup(FadeIn(h),FadeIn(sub),
+                                 FadeIn(obscure),FadeIn(zeno)),
                   FadeIn(source),
                   AnimationGroup(FadeIn(shell),FadeIn(heading),
                                  GrowArrow(marker),FadeIn(program)),
@@ -193,12 +197,11 @@ def _conversion(scene):
                       for item in rows
                   ], lag_ratio=.34),
               ),
-              animation_seconds=5.1)
-    # Nested transforms can leave target glyphs unregistered after cleanup.
-    # Re-add the real target rows to make the result persist throughout the cue.
-    scene.add(rows)
-    scene.say("extra-04", FadeIn(execution),
-              Indicate(bytecode,color=PINK,scale_factor=1.02))
+              animation_seconds=6.1)
+    # Retain all static surfaces and their text after the animated reveal.
+    scene.add(h,sub,source,shell,heading,rows,marker,program)
+    scene.say("extra-04",FadeIn(execution),
+              Circumscribe(bytecode,color=PINK,run_time=.8))
 
 
 def _project_sources(scene):
@@ -395,12 +398,16 @@ def _output_full_circle(scene):
     printout = label("Hello, World!",29,color=WHITE,bold=False).move_to(
         console.get_center()+RIGHT*.04)
     obscure,zeno=_cast()
+    # FadeIn(run) and Indicate(run) must not run concurrently: they
+    # compete over the same mobject and can make the button disappear.
     scene.say("extra-17", FadeIn(h),FadeIn(sub),FadeIn(editor),
-              FadeIn(filename),FadeIn(code),FadeIn(run),FadeIn(console),
+              FadeIn(filename),FadeIn(code),FadeIn(console),
               FadeIn(obscure),FadeIn(zeno),
-              Succession(Indicate(run,color=PURPLE,scale_factor=1.1),
+              Succession(FadeIn(run),
+                         Indicate(run,color=PURPLE,scale_factor=1.08),
                          Write(printout)),
-              animation_seconds=2.9)
+              animation_seconds=3.0)
+    scene.add(run,printout)
 
 
 def _subscribe_outro(scene):
