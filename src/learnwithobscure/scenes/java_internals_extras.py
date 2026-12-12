@@ -185,20 +185,24 @@ def _conversion(scene):
         "RUNTIME: interpreter OR JIT-compiled native code", 9.2, .74,
         size=21, fill="#FCE7F1").move_to(DOWN*1.50)
     obscure, zeno = _cast()
+    # Panel shells appear BEFORE the bytecode transformation. A nested
+    # Succession can add instructions before their panel has even entered.
     scene.say("extra-03",
-              Succession(
-                  AnimationGroup(FadeIn(h),FadeIn(sub),
-                                 FadeIn(obscure),FadeIn(zeno)),
-                  FadeIn(source),
-                  AnimationGroup(FadeIn(shell),FadeIn(heading),
-                                 GrowArrow(marker),FadeIn(program)),
-                  LaggedStart(*[
-                      TransformFromCopy(source[2], item)
-                      for item in rows
-                  ], lag_ratio=.34),
-              ),
-              animation_seconds=6.1)
-    # Retain all static surfaces and their text after the animated reveal.
+              FadeIn(h),FadeIn(sub),FadeIn(source),
+              FadeIn(obscure),FadeIn(zeno),animation_seconds=1.15,
+              timed_beats=[
+                  (.23,.90,lambda: [
+                      FadeIn(shell),FadeIn(heading),GrowArrow(marker),
+                      FadeIn(program),
+                  ]),
+                  (.41,2.20,lambda: [
+                      LaggedStart(*[
+                          TransformFromCopy(source[2], item)
+                          for item in rows
+                      ], lag_ratio=.34),
+                  ]),
+              ])
+    # Panels and instructions remain together after the conversion.
     scene.add(h,sub,source,shell,heading,rows,marker,program)
     scene.say("extra-04",FadeIn(execution),
               Circumscribe(bytecode,color=PINK,run_time=.8))
@@ -398,15 +402,18 @@ def _output_full_circle(scene):
     printout = label("Hello, World!",29,color=WHITE,bold=False).move_to(
         console.get_center()+RIGHT*.04)
     obscure,zeno=_cast()
-    # FadeIn(run) and Indicate(run) must not run concurrently: they
-    # compete over the same mobject and can make the button disappear.
-    scene.say("extra-17", FadeIn(h),FadeIn(sub),FadeIn(editor),
-              FadeIn(filename),FadeIn(code),FadeIn(console),
-              FadeIn(obscure),FadeIn(zeno),
-              Succession(FadeIn(run),
-                         Indicate(run,color=PURPLE,scale_factor=1.08),
-                         Write(printout)),
-              animation_seconds=3.0)
+    # RUN fades in with the editor, presses and releases as the spoken
+    # narration calls for it, and remains through console output and exit.
+    # No nested Succession, which can pre-add/remove objects unexpectedly.
+    run.set_z_index(5, family=True)
+    scene.say("extra-17",FadeIn(h),FadeIn(sub),FadeIn(editor),
+              FadeIn(filename),FadeIn(code),FadeIn(run),FadeIn(console),
+              FadeIn(obscure),FadeIn(zeno),animation_seconds=1.10,
+              timed_beats=[
+                  (.23,.18,lambda: [run.animate.scale(.92)]),
+                  (.27,.23,lambda: [run.animate.scale(1/.92)]),
+                  (.61,.80,lambda: [Write(printout)]),
+              ])
     scene.add(run,printout)
 
 
