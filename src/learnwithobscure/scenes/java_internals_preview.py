@@ -285,10 +285,11 @@ class JavaInternalsPreview(Scene):
 
     def caption_for(self, cue):
         _, speaker, _, short = cue
-        shape = panel(10.65, .93, fill=WHITE, stroke=PINK if speaker == "student" else PURPLE)
+        # Character color coding: Obscure is purple; Zeno Sensei is pink.
+        shape = panel(10.65, .93, fill=WHITE, stroke=PURPLE if speaker == "student" else PINK)
         shape.move_to(DOWN*3.30)
         speaker_name = "OBSCURE" if speaker == "student" else "ZENO SENSEI"
-        name = label(speaker_name, 19, PINK if speaker == "student" else PURPLE,
+        name = label(speaker_name, 19, PURPLE if speaker == "student" else PINK,
                      width=2.0, height=.28).move_to(shape.get_left()+RIGHT*1.18)
         message = label(short.split(": ", 1)[-1], 25, width=7.75,
                         height=.52, bold=False).move_to(shape.get_center()+RIGHT*.72)
@@ -788,9 +789,9 @@ class JavaInternalsPreview(Scene):
         self.say("exec-07",FadeIn(timeline),Indicate(javac,color=PINK),
                  Indicate(jit,color=PINK))
 
-        # Three stable cards: all visible from the first beat, then emphasize
-        # the card Zeno is explaining. Do not FadeIn and Indicate the same
-        # mobject simultaneously (Manim may remove it at animation cleanup).
+        # Reveal interpreter, C1, C2 as Zeno names each one, preserving each
+        # panel once it is introduced. Do not animate a new card's entrance
+        # and its emphasis at the same time (Manim cleanup can hide it).
         # No horizontal arrows cluttering the code/tiers relationship.
         self.clear_stage()
         h,sub = header("HOTSPOT ADAPTS",
@@ -810,24 +811,23 @@ class JavaInternalsPreview(Scene):
         note = callout("INTERPRETER: immediate execution + observations",
                        width=9.2)
         obscure,zeno = cast()
-        # Show all three tiers immediately so the audience always has context.
         self.say("exec-08",FadeIn(h),FadeIn(sub),
-                 FadeIn(bytecode_source),
-                 FadeIn(interp),FadeIn(c1),FadeIn(c2),
+                 FadeIn(bytecode_source),FadeIn(interp),
                  FadeIn(note),FadeIn(obscure),FadeIn(zeno),
-                 animation_seconds=2.2)
-        # Explicit persistence protects panel visibility through later cues.
-        self.add(interp,c1,c2)
+                 animation_seconds=1.75)
+        self.add(interp)
         c1note = callout("C1: lower compile cost; gather profiling data",
                          width=9.2,fill="#FCE7F1")
-        self.say("exec-08a",ReplacementTransform(note,c1note),
-                 Circumscribe(c1,color=PINK,run_time=1.0),
+        self.say("exec-08a",FadeIn(c1),
+                 ReplacementTransform(note,c1note),
                  animation_seconds=1.5)
+        self.add(interp,c1)
         c2note = callout("C2: more optimization for code that stays hot",
                          width=9.2,fill="#FCE7F1")
-        self.say("exec-08b",ReplacementTransform(c1note,c2note),
-                 Circumscribe(c2,color=PINK,run_time=1.0),
+        self.say("exec-08b",FadeIn(c2),
+                 ReplacementTransform(c1note,c2note),
                  animation_seconds=1.5)
+        self.add(interp,c1,c2)
         paths_note = callout("ALTERNATIVE PATHS  /  not a required sequence",
                              width=9.2)
         self.say("exec-08c",ReplacementTransform(c2note,paths_note),
