@@ -1,0 +1,61 @@
+{
+  "date": "21 DEC 2026",
+  "id": "2026-12-21-muse-glimmer-1-5",
+  "source": "https://research.meta.ai/blog/muse-glimmer-1-5",
+  "sources": [
+    "https://research.meta.ai/blog/muse-glimmer-1-5",
+    "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B",
+    "https://dev.meta.ai/models/muse-glimmer"
+  ],
+  "segments": [
+    {
+      "visual": "hook",
+      "title": "AI CODING WITHOUT THE CLOUD?",
+      "caption": "Your AI agent. Your machine.",
+      "speech": "What if your AI coding agent could work even when the internet is off?",
+      "seconds": 5.2
+    },
+    {
+      "visual": "reveal",
+      "title": "MUSE GLIMMER 1.5",
+      "caption": "Meta released it on December 18.",
+      "speech": "Meta just released Muse Glimmer one point five, a thirty billion parameter AI model designed to run locally.",
+      "seconds": 7.4
+    },
+    {
+      "visual": "agent",
+      "title": "MORE THAN CHAT",
+      "caption": "Plan. Code. Use tools.",
+      "speech": "It can write and debug code, plan multi-step tasks, and call tools. It can even understand screenshots.",
+      "seconds": 7.2
+    },
+    {
+      "visual": "local",
+      "title": "LOCAL FIRST",
+      "caption": "After downloading the model.",
+      "speech": "The big difference? On supported hardware, the model runs on your own machine, without sending every prompt to the cloud.",
+      "seconds": 8
+    },
+    {
+      "visual": "hardware",
+      "title": "CHECK YOUR HARDWARE",
+      "caption": "Memory needs vary with setup and context.",
+      "speech": "But there's a catch. Meta lists support for twenty-four gigabyte graphics cards and compatible Macs with thirty-two gigabytes of memory.",
+      "seconds": 8.6
+    },
+    {
+      "visual": "open",
+      "title": "OPEN WEIGHTS",
+      "caption": "Apache 2.0 • Hugging Face",
+      "speech": "The weights use an Apache two point oh license. Developers can download them and build AI agents without a per-request model API fee.",
+      "seconds": 9.1
+    },
+    {
+      "visual": "outro",
+      "title": "STAY CURIOUS, CODE CREW!",
+      "caption": "Subscribe to Learn With Obscure.",
+      "speech": "For more tech news like this every day, subscribe to Learn With Obscure! I'm Zeno Sensei. Stay curious, Code Crew!",
+      "seconds": 8.8
+    }
+  ]
+}
