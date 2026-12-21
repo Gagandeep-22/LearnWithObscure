@@ -129,7 +129,7 @@ class ZenoMuseGlimmer15(ZenoDailyBrief):
         title=self.header("CHECK YOUR\nHARDWARE")
         gpu=self.gpu()
         precision=pill("4-BIT MODELS",color=DARK).move_to(at(0,2.8))
-        metric=headline("24 GB GPU",y=-.93,size=89,height=1.0,color=PURPLE)
+        metric=headline("24 GB GPU",y=-.93,size=89,height=1.0,color=PURPLE).next_to(gpu,DOWN,buff=.22)
         units=headline("32 GB COMPATIBLE MAC",y=-2.12,size=52,height=.92,color=DARK)
         zeno=sprite(1.75,0,-3.55)
         self.phase(.26,FadeIn(title),FadeIn(precision))
