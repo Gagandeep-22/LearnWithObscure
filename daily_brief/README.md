@@ -83,4 +83,4 @@ a conservative layout guide, not a guarantee for every YouTube client.
 
 ## Astra showcase Shorts
 
-The [Astra Shorts editor](astra_shorts/README.md) creates five portrait clips from the completed GPT-6.3 Astra episode, with the 3D hosts, mobile captions and Zeno's narrated end card. It reuses the existing narration and records one cached outro for the whole set. See the linked instructions for rendering.
+The [Astra Shorts editor](astra_shorts/README.md) creates five portrait clips from the completed GPT-6.3 Astra episode, with the 3D hosts, mobile captions and Zeno's narrated end card. It detects timing directly from the full episode MP4, reuses its existing narration, and records one cached outro for the whole set. The original Astra source folder is optional. See the linked instructions for rendering.

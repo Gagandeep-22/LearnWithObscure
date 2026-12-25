@@ -7,7 +7,7 @@ from argparse import ArgumentParser
 from functools import lru_cache
 from math import ceil
 from bisect import bisect_right
-import hashlib, importlib.util, json, os, re, subprocess as sp
+import importlib.util, json, os, re, subprocess as sp
 from tempfile import TemporaryDirectory
 from math import sin, pi, gcd
 import numpy as np
@@ -34,45 +34,6 @@ STORIES=[
 def ff(*args):return ['ffmpeg','-loglevel','error','-y',*map(str,args)]
 def probe(p):
     return json.loads(sp.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height,duration,nb_frames','-of','json',str(p)]))['streams'][0]
-
-def final_timing(src,project):
-    # Match the final renderer's voice hashing and silence trim using existing
-    # WAVs only. No regeneration, credentials, network requests or API quota.
-    p=project/'narration.py'
-    if not p.exists():raise SystemExit(f'Cannot find {p}. Set --project to the original Astra repository.')
-    spec=importlib.util.spec_from_file_location('original_narration',p)
-    n=importlib.util.module_from_spec(spec);spec.loader.exec_module(n)
-    text=(project/'dialogue.txt').read_text(encoding='utf-8')
-    if text.splitlines()!= (ROOT/'dialogue.txt').read_text(encoding='utf-8').splitlines():raise SystemExit('Dialogue differs from the episode used for these Shorts.')
-    scenes={}; f=0
-    for row in text.splitlines():
-        if row.startswith('#'):
-            if scenes: scene['stop']=f/12
-            k,title,s= row[1:].split('|')
-            scene=scenes[k]={'title':title,'source':s,'start':f/12,'lines':[]}
-            f+=5
-        elif row:
-            who,line=row.split(' ',1);voice=n.VOICES[who]
-            direction=n.DIRECTIONS.get(line,'Ask naturally.' if line.endswith('?') else 'Speak to your co-host.')
-            spoken=line.replace('6.3 Astra','six point three Astra').replace('Three.js','Three jay ess')
-            body=json.dumps(n.script(voice,spoken,direction),sort_keys=True).encode()
-            path=project/'voices'/(hashlib.sha256(body).hexdigest()[:24]+'.wav')
-            if not path.exists():raise SystemExit(f'Missing saved Gemini take {path.name}. Keep the voices folder beside the finished episode.')
-            sr,v=wavfile.read(path);v=v.astype(float)
-            nz=np.flatnonzero(abs(v)>max(60,abs(v).max()*.009))
-            if not len(nz):raise SystemExit(f'Invalid voice file: {path}')
-            samples=ceil((min(len(v),nz[-1]+1800)-max(0,nz[0]-1200))*48000/sr)
-            dur=ceil(samples/4000)
-            scene['lines'].append({'at':f/12,'end':(f+dur)/12,'speaker':who,'text':line})
-            f+=dur+4
-    scene['stop']=f/12
-    opening=round((float(probe(src)['duration'])-(f+96)/12)*24)/24
-    if not 8<opening<90:raise SystemExit(f'The video and cached takes do not match (opening duration {opening:.2f}s).')
-    for scene in scenes.values():
-        for key in ('start','stop'):scene[key]+=opening
-        for l in scene['lines']:
-            for key in ('at','end'):l[key]+=opening
-    return scenes
 
 @lru_cache(None)
 def font(sz,kind='SpaceGrotesk_700Bold'):
@@ -242,11 +203,15 @@ def make_outro(folder,project,use_gemini,wav_override=None):
     if wav_override:
         raw=wav_override.resolve()
     elif use_gemini:
-        spec=importlib.util.spec_from_file_location('original_narration',project/'narration.py')
+        original=project/'narration.py' if project else None
+        module=original if original and original.is_file() else ROOT/'gemini_outro.py'
+        cache=project if module==original else ROOT/'.cache'
+        cache.mkdir(parents=True,exist_ok=True)
+        spec=importlib.util.spec_from_file_location('original_narration',module)
         n=importlib.util.module_from_spec(spec);spec.loader.exec_module(n)
         cwd=Path.cwd()
         try:
-            os.chdir(project)
+            os.chdir(cache)
             # One newly voiced sentence, cached by the original Astra voice
             # engine. Subsequent builds and all five Shorts reuse it.
             raw=n.take(n.VOICES['Z'],CTA_TEXT).resolve()
@@ -314,21 +279,28 @@ def render_story(src,scenes,story,dest,outro):
 def main():
     p=ArgumentParser(description=__doc__)
     p.add_argument('--source',type=Path,required=True)
-    p.add_argument('--project',type=Path,help='Folder of original Astra project, including voices for final video')
+    p.add_argument('--project',type=Path,help='Optional original Astra folder, to reuse its existing outro cache')
     p.add_argument('--output',type=Path,default=ROOT/'exports')
     p.add_argument('--timings',type=Path,help='Optional matching scene timing JSON')
     p.add_argument('--only',type=int,choices=range(1,6))
     p.add_argument('--cta-wav',type=Path,help='Optional prerecorded outro WAV, bypassing TTS')
     p.add_argument('--offline-cta',action='store_true',help='Use free speech for outro even on a final source')
-    a=p.parse_args();src=a.source.resolve();a.output.mkdir(parents=True,exist_ok=True)
+    p.add_argument('--gemini-cta',action='store_true',help='Use Gemini Leda for outro, even if source MP4 was renamed')
+    a=p.parse_args();src=a.source.resolve()
+    if not src.is_file():p.error(f'Video does not exist: {src}. Choose the actual full Astra MP4 with --source.')
+    a.output.mkdir(parents=True,exist_ok=True)
     final='final' in src.name.lower();project=(a.project or src.parent).resolve()
+    reference=json.loads((ROOT/'preview_timing.json').read_text(encoding='utf8'))
     if a.timings:scenes=json.loads(a.timings.read_text(encoding='utf8'))
-    elif final:scenes=final_timing(src,project)
     else:
-        if abs(float(probe(src)['duration'])-515.25)>.16:raise SystemExit('This is not the 515.25-second Astra v7 preview. Use the matching final video or pass --timings.')
-        scenes=json.loads((ROOT/'preview_timing.json').read_text(encoding='utf8'))
+        from video_timing import recover
+        print('Reading chapter and caption changes from the finished MP4 (no TTS calls)...',flush=True)
+        try:scenes=recover(src,reference)
+        except ValueError as e:raise SystemExit(str(e)) from None
+        (a.output/'detected_timing.json').write_text(json.dumps(scenes,indent=2),encoding='utf8')
+        print('Matched all 23 chapters and their caption changes.',flush=True)
     with TemporaryDirectory(prefix='astra-shorts-') as folder:
-        outro=make_outro(Path(folder),project,final and not a.offline_cta,a.cta_wav)
+        outro=make_outro(Path(folder),project,(final or a.gemini_cta) and not a.offline_cta,a.cta_wav)
         print(f'Outro: {len(outro[1])/FPS:.2f} s; shared across all Shorts',flush=True)
         for i,story in enumerate(STORIES,1):
             if a.only and i!=a.only:continue

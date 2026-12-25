@@ -4,23 +4,37 @@ The five vertical edits reuse the illustrations, host animations, narration and 
 
 ## Render using your existing Gemini final video
 
-Open PowerShell in the LearnWithObscure repository root after pulling main. Ensure uv, FFmpeg and FFprobe are on PATH. If using the standalone ZIP, change into the extracted Astra_Shorts_V3 folder and use .\shorts.py in the commands below.
+Open PowerShell in the LearnWithObscure repository root after pulling main. Ensure uv, FFmpeg and FFprobe are on PATH. The original Astra project and its voice cache are optional. You only need the original, untrimmed full video (with its existing landscape captions), and your local LearnWithObscure .env with GEMINI_API_KEY.
+
+Use the actual file path on your PC:
 
 ```powershell
-uv run --env-file "C:\Users\gagan\Downloads\Astra_Opening_Source\environment\.env" daily_brief/astra_shorts/shorts.py --source "C:\Users\gagan\Downloads\Astra_Opening_Source\Astra_Showcase_Final.mp4"
+uv run --env-file ".env" daily_brief/astra_shorts/shorts.py --source "C:\path\to\Astra_Showcase_Final.mp4" --gemini-cta
 ```
 
-Adjust the source path if your repository lives elsewhere. The script finds `dialogue.txt`, `narration.py` and the existing `voices` folder beside the final MP4. If the video is stored in another folder, provide `--project "C:\path\to\Astra_Opening_Source"`. The script reads the cached WAVs to reconstruct the timing of the exact final episode. The editor reuses all existing episode dialogue and records only the shared outro with the original Gemini Leda voice. It uses the existing GEMINI_API_KEY in your ignored environment/.env. The single new take is cached in the Astra project voices folder and reused for every Short and rerender. The final MP4 and voice cache must match the dialogue and the original v7 build recipe. If your source timing is different, provide a matching `--timings` JSON file. Use --cta-wav with a prerecorded WAV to bypass speech generation, or --offline-cta for a free-voice test.
-
-The output appears in daily_brief/astra_shorts/exports (or exports inside the extracted standalone folder). Render one file by adding `--only 1`, `--only 2`, ... or `--only 5`.
-
-## Render from the saved preview
+Or open a file picker in PowerShell so you do not have to type the path:
 
 ```powershell
-uv run daily_brief/astra_shorts/shorts.py --source "C:\path\to\Astra_Showcase_v7.mp4"
+Add-Type -AssemblyName System.Windows.Forms
+$picker = New-Object System.Windows.Forms.OpenFileDialog
+$picker.Title = "Choose the full Astra episode"
+$picker.Filter = "MP4 video (*.mp4)|*.mp4"
+if ($picker.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+    uv run --env-file ".env" daily_brief/astra_shorts/shorts.py --source $picker.FileName --gemini-cta
+}
 ```
 
-The preview uses its original free offline voices and a matching SLT (or installed Windows female) outro. The included preview_timing.json is specific to the saved 515.25-second v7 file. The finished export using Gemini may have different durations.
+The editor scans the burned-in title and caption changes to align all 23 chapters and every spoken turn. It verifies that their order and caption counts match the original episode. This works with different speech durations. It saves detected_timing.json in the output directory and stops if the sequence cannot be identified. Use --timings with a matching timing JSON if necessary.
+
+All narration from the original MP4 is reused. Only the shared CTA is synthesized using Gemini Leda. The new take is cached in the ignored .cache/voices directory under astra_shorts. If the original project still exists, use --project to reuse its existing outro cache. No full-episode speech files or new full-episode TTS calls are needed. Use --cta-wav with a prerecorded WAV to bypass speech generation, or --offline-cta for a free-voice test.
+
+The output appears in daily_brief/astra_shorts/exports. Render one file by adding --only 1, --only 2, ... or --only 5. If using the standalone ZIP, change into the extracted Astra_Shorts_V4 folder and use .\shorts.py instead.
+
+## Render from the saved offline preview
+
+```powershell
+uv run daily_brief/astra_shorts/shorts.py --source "C:\path\to\Astra_Showcase_v7.mp4" --offline-cta
+```
 
 ## Publishing
 
