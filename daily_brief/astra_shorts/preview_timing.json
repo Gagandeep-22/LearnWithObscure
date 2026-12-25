@@ -1,0 +1,876 @@
+{
+  "hook": {
+    "title": "GPT-6.3 Astra",
+    "source": "LEARN WITH OBSCURE",
+    "start": 21.166667,
+    "stop": 39.583333,
+    "lines": [
+      {
+        "at": 21.583333,
+        "end": 23.75,
+        "speaker": "Z",
+        "text": "You think seeing us in 3D is impressive?"
+      },
+      {
+        "at": 24.083333,
+        "end": 25.083333,
+        "speaker": "O",
+        "text": "Well, isn't it?"
+      },
+      {
+        "at": 25.416667,
+        "end": 30.583333,
+        "speaker": "Z",
+        "text": "Someone used Astra to rebuild a place in 3D that burned down in 1966."
+      },
+      {
+        "at": 30.916667,
+        "end": 31.666667,
+        "speaker": "O",
+        "text": "Wait. What?"
+      },
+      {
+        "at": 32.0,
+        "end": 35.166667,
+        "speaker": "Z",
+        "text": "Hold that thought. First, I need you to deliver a bowl of soup."
+      },
+      {
+        "at": 35.5,
+        "end": 39.25,
+        "speaker": "O",
+        "text": "I finally put my laptop down, and now I have a job?"
+      }
+    ]
+  },
+  "ramen": {
+    "title": "Midnight Ramen",
+    "source": "Game creator Rishi Kenchannavar  /  YC Astra Games",
+    "start": 39.583333,
+    "stop": 64.666667,
+    "lines": [
+      {
+        "at": 40.0,
+        "end": 44.416667,
+        "speaker": "Z",
+        "text": "You're driving through Tokyo at night. It's raining. You have to beat the last train."
+      },
+      {
+        "at": 44.75,
+        "end": 45.833333,
+        "speaker": "O",
+        "text": "Easy. Floor it."
+      },
+      {
+        "at": 46.166667,
+        "end": 47.666667,
+        "speaker": "Z",
+        "text": "You just spilled the broth."
+      },
+      {
+        "at": 48.0,
+        "end": 50.583333,
+        "speaker": "O",
+        "text": "You could have mentioned the soup was in the car!"
+      },
+      {
+        "at": 50.916667,
+        "end": 56.583333,
+        "speaker": "Z",
+        "text": "That's the twist game creator Rishi Kenchannavar put into Midnight Ramen. Try taking this corner."
+      },
+      {
+        "at": 56.916667,
+        "end": 61.083333,
+        "speaker": "O",
+        "text": "If I brake early, I can turn smoothly, but the train gets ahead."
+      },
+      {
+        "at": 61.416667,
+        "end": 64.333333,
+        "speaker": "Z",
+        "text": "Exactly. One little rule changes how you drive."
+      }
+    ]
+  },
+  "rain": {
+    "title": "Formula Drip",
+    "source": "Game creator Katherine Bernstein  /  YC Astra Games",
+    "start": 64.666667,
+    "stop": 97.416667,
+    "lines": [
+      {
+        "at": 65.083333,
+        "end": 67.416667,
+        "speaker": "O",
+        "text": "Can I at least get out of the rain?"
+      },
+      {
+        "at": 67.75,
+        "end": 70.083333,
+        "speaker": "Z",
+        "text": "Look at the window. Pick a raindrop."
+      },
+      {
+        "at": 70.416667,
+        "end": 72.166667,
+        "speaker": "O",
+        "text": "The one on the left. Why?"
+      },
+      {
+        "at": 72.5,
+        "end": 79.0,
+        "speaker": "Z",
+        "text": "Game creator Katherine Bernstein turned that childhood game into Formula Drip. Two drops race across a car window."
+      },
+      {
+        "at": 79.333333,
+        "end": 82.75,
+        "speaker": "O",
+        "text": "Come on, lefty! You've trained your whole life for this!"
+      },
+      {
+        "at": 83.083333,
+        "end": 84.75,
+        "speaker": "Z",
+        "text": "That's about twelve seconds."
+      },
+      {
+        "at": 85.083333,
+        "end": 88.75,
+        "speaker": "O",
+        "text": "And what a career. So what did Astra actually contribute?"
+      },
+      {
+        "at": 89.083333,
+        "end": 97.083333,
+        "speaker": "Z",
+        "text": "These are projects from the Astra Games showcase. The creators used Astra to help build playable games. How about one where you design the road?"
+      }
+    ]
+  },
+  "bridge": {
+    "title": "Bridge-e-oo",
+    "source": "Game creator Aarav Iyer  /  YC Astra Games",
+    "start": 97.416667,
+    "stop": 120.0,
+    "lines": [
+      {
+        "at": 97.833333,
+        "end": 102.166667,
+        "speaker": "O",
+        "text": "Finally. A nice straight road. No corners. No spilled soup."
+      },
+      {
+        "at": 102.5,
+        "end": 103.833333,
+        "speaker": "Z",
+        "text": "Just one tiny gap."
+      },
+      {
+        "at": 104.166667,
+        "end": 105.416667,
+        "speaker": "O",
+        "text": "That's a canyon."
+      },
+      {
+        "at": 105.75,
+        "end": 111.5,
+        "speaker": "Z",
+        "text": "Game creator Aarav Iyer gives you a budget to build a bridge. Then you get to see if it can carry traffic."
+      },
+      {
+        "at": 111.833333,
+        "end": 113.916667,
+        "speaker": "O",
+        "text": "I'll test mine with a bicycle."
+      },
+      {
+        "at": 114.25,
+        "end": 115.75,
+        "speaker": "Z",
+        "text": "How about a school bus?"
+      },
+      {
+        "at": 116.083333,
+        "end": 119.666667,
+        "speaker": "O",
+        "text": "Suddenly I'm very interested in structural engineering."
+      }
+    ]
+  },
+  "plans": {
+    "title": "Sutro Baths",
+    "source": "Lexica founder Sharif Shameem  /  YC Astra Games",
+    "start": 120.0,
+    "stop": 144.583333,
+    "lines": [
+      {
+        "at": 120.416667,
+        "end": 123.416667,
+        "speaker": "O",
+        "text": "Speaking of buildings, where was that one you mentioned?"
+      },
+      {
+        "at": 123.75,
+        "end": 132.5,
+        "speaker": "Z",
+        "text": "San Francisco. The Sutro Baths had seven swimming pools. Demolition was already underway when a fire destroyed the complex in 1966."
+      },
+      {
+        "at": 132.833333,
+        "end": 136.0,
+        "speaker": "O",
+        "text": "So how do you model a place you can't walk into?"
+      },
+      {
+        "at": 136.333333,
+        "end": 144.25,
+        "speaker": "Z",
+        "text": "Sharif Shameem, the founder of Lexica, says Astra found historic plans and hundreds of old photographs for his Blender reconstruction."
+      }
+    ]
+  },
+  "hall": {
+    "title": "Reading the evidence",
+    "source": "Sutro Baths  /  Reconstruction study",
+    "start": 144.583333,
+    "stop": 166.333333,
+    "lines": [
+      {
+        "at": 145.0,
+        "end": 149.916667,
+        "speaker": "Z",
+        "text": "Imagine you have this floor plan. You can place the walls and the pools. How tall is the roof?"
+      },
+      {
+        "at": 150.25,
+        "end": 154.25,
+        "speaker": "O",
+        "text": "I can't tell from above. Do we have a picture from inside?"
+      },
+      {
+        "at": 154.583333,
+        "end": 158.666667,
+        "speaker": "Z",
+        "text": "Look at the roof supports. A photo gives us a clue about the height and shape."
+      },
+      {
+        "at": 159.0,
+        "end": 162.25,
+        "speaker": "O",
+        "text": "But if a corner never shows up in a photo, we're guessing."
+      },
+      {
+        "at": 162.583333,
+        "end": 166.0,
+        "speaker": "Z",
+        "text": "Right. A convincing render can still contain uncertain details."
+      }
+    ]
+  },
+  "sun": {
+    "title": "Temple of Light",
+    "source": "Quesma engineer Bartosz Kotrys  /  YC Astra Games",
+    "start": 166.333333,
+    "stop": 185.416667,
+    "lines": [
+      {
+        "at": 166.75,
+        "end": 171.833333,
+        "speaker": "Z",
+        "text": "Now watch the shadow. In Temple of Light, you can move the sun through the day of the winter solstice."
+      },
+      {
+        "at": 172.166667,
+        "end": 174.75,
+        "speaker": "O",
+        "text": "Same building, completely different mood."
+      },
+      {
+        "at": 175.083333,
+        "end": 181.75,
+        "speaker": "Z",
+        "text": "Bartosz Kotrys, an engineer at Quesma, built that scene with Astra and Three.js. You can even strike a gong."
+      },
+      {
+        "at": 182.083333,
+        "end": 185.083333,
+        "speaker": "O",
+        "text": "Hang on. Can Astra actually hear things too?"
+      }
+    ]
+  },
+  "court": {
+    "title": "One camera, one rally",
+    "source": "Our illustration  /  OpenAI\u2019s synthetic rally demo",
+    "start": 185.416667,
+    "stop": 204.916667,
+    "lines": [
+      {
+        "at": 185.833333,
+        "end": 188.583333,
+        "speaker": "Z",
+        "text": "Let's try a little experiment. Watch the ball."
+      },
+      {
+        "at": 188.916667,
+        "end": 191.25,
+        "speaker": "O",
+        "text": "It went over the net. Did it land in?"
+      },
+      {
+        "at": 191.583333,
+        "end": 198.166667,
+        "speaker": "Z",
+        "text": "Tricky from this angle, right? OpenAI gave Astra a computer-generated tennis clip with a single view behind the server."
+      },
+      {
+        "at": 198.5,
+        "end": 201.25,
+        "speaker": "O",
+        "text": "So there wasn't a second camera on the side?"
+      },
+      {
+        "at": 201.583333,
+        "end": 204.583333,
+        "speaker": "Z",
+        "text": "Just the one view. But there's another clue. Listen."
+      }
+    ]
+  },
+  "sound": {
+    "title": "Where was the hit?",
+    "source": "OpenAI demo  /  Audio and motion",
+    "start": 204.916667,
+    "stop": 220.333333,
+    "lines": [
+      {
+        "at": 205.333333,
+        "end": 208.5,
+        "speaker": "O",
+        "text": "That sharp pop. That's when the racket hit the ball."
+      },
+      {
+        "at": 208.833333,
+        "end": 215.25,
+        "speaker": "Z",
+        "text": "Exactly. The sound helps pin down when a shot starts. The picture tells you where the players are and which way the ball moves."
+      },
+      {
+        "at": 215.583333,
+        "end": 220.0,
+        "speaker": "O",
+        "text": "So if the ball gets blurry, the audio still gives you a time stamp."
+      }
+    ]
+  },
+  "path": {
+    "title": "A second viewpoint",
+    "source": "Our illustrated replay  /  ITF Rule 12",
+    "start": 220.333333,
+    "stop": 239.916667,
+    "lines": [
+      {
+        "at": 220.75,
+        "end": 226.833333,
+        "speaker": "Z",
+        "text": "Astra used those clues to estimate a path through three dimensions. From the side you can see how high the ball went over the net."
+      },
+      {
+        "at": 227.166667,
+        "end": 230.25,
+        "speaker": "O",
+        "text": "That looks long to me. Can we zoom in on the bounce?"
+      },
+      {
+        "at": 230.583333,
+        "end": 237.5,
+        "speaker": "Z",
+        "text": "See that tiny overlap? It touched the line, so it's in. That's our example. Astra estimated the flight path in the demo."
+      },
+      {
+        "at": 237.833333,
+        "end": 239.583333,
+        "speaker": "O",
+        "text": "I'm still challenging it."
+      }
+    ]
+  },
+  "label": {
+    "title": "Did you catch that?",
+    "source": "Higgsfield  /  Video perception test reported by OpenAI",
+    "start": 239.916667,
+    "stop": 261.75,
+    "lines": [
+      {
+        "at": 240.333333,
+        "end": 243.666667,
+        "speaker": "Z",
+        "text": "Before you challenge it, try this. Read the label on the can."
+      },
+      {
+        "at": 244.0,
+        "end": 244.833333,
+        "speaker": "O",
+        "text": "What can?"
+      },
+      {
+        "at": 245.166667,
+        "end": 253.0,
+        "speaker": "Z",
+        "text": "Exactly. Higgsfield tested OpenAI's video perception on details that flash past, like a product label during a fast camera move."
+      },
+      {
+        "at": 253.333333,
+        "end": 255.833333,
+        "speaker": "O",
+        "text": "Okay, play ours again. Slower."
+      },
+      {
+        "at": 256.166667,
+        "end": 259.583333,
+        "speaker": "O",
+        "text": "Lefty's Lemonade? The raindrop has a sponsor?"
+      },
+      {
+        "at": 259.916667,
+        "end": 261.416667,
+        "speaker": "Z",
+        "text": "And a better agent than you."
+      }
+    ]
+  },
+  "shader": {
+    "title": "Porting a reflection",
+    "source": "OpenAI  /  Early tester report",
+    "start": 261.75,
+    "stop": 280.166667,
+    "lines": [
+      {
+        "at": 262.166667,
+        "end": 266.0,
+        "speaker": "Z",
+        "text": "What if we put that ad in a game? See those colors reflected in the water?"
+      },
+      {
+        "at": 266.333333,
+        "end": 269.75,
+        "speaker": "O",
+        "text": "Yeah. Please tell me I don't have to draw every ripple."
+      },
+      {
+        "at": 270.083333,
+        "end": 277.0,
+        "speaker": "Z",
+        "text": "A little program called a shader can calculate the color of each pixel. Now suppose the game needs to run on Apple devices."
+      },
+      {
+        "at": 277.333333,
+        "end": 279.833333,
+        "speaker": "O",
+        "text": "Same water. Different graphics system."
+      }
+    ]
+  },
+  "metal": {
+    "title": "Translating shaders",
+    "source": "OpenAI  /  Early tester report",
+    "start": 280.166667,
+    "stop": 301.583333,
+    "lines": [
+      {
+        "at": 280.583333,
+        "end": 286.833333,
+        "speaker": "Z",
+        "text": "An early tester used Astra to build a tool that translates shaders from DirectX and Vulkan to Apple's Metal."
+      },
+      {
+        "at": 287.166667,
+        "end": 290.166667,
+        "speaker": "O",
+        "text": "So you run it, the code compiles, and you're done?"
+      },
+      {
+        "at": 290.5,
+        "end": 294.166667,
+        "speaker": "Z",
+        "text": "Look closely. Suppose the reflection on the right is flipped left to right."
+      },
+      {
+        "at": 294.5,
+        "end": 296.75,
+        "speaker": "O",
+        "text": "Oh, it runs. It just looks wrong."
+      },
+      {
+        "at": 297.083333,
+        "end": 301.25,
+        "speaker": "Z",
+        "text": "That's why you'd render the same scene on both systems and compare the results."
+      }
+    ]
+  },
+  "drawing": {
+    "title": "From 3D back to 2D",
+    "source": "OpenAI  /  Engineering capability",
+    "start": 301.583333,
+    "stop": 324.333333,
+    "lines": [
+      {
+        "at": 302.0,
+        "end": 306.0,
+        "speaker": "Z",
+        "text": "And sometimes, you actually want to go from three dimensions back to two."
+      },
+      {
+        "at": 306.333333,
+        "end": 308.166667,
+        "speaker": "O",
+        "text": "Zeno, we just got here."
+      },
+      {
+        "at": 308.5,
+        "end": 314.666667,
+        "speaker": "Z",
+        "text": "Relax. OpenAI says Astra can turn a 3D model into technical drawings. Take this mounting plate."
+      },
+      {
+        "at": 315.0,
+        "end": 319.25,
+        "speaker": "O",
+        "text": "From the front I see two holes. From the side I see how thick it is."
+      },
+      {
+        "at": 319.583333,
+        "end": 324.0,
+        "speaker": "Z",
+        "text": "Exactly. An engineer would still check the dimensions before anyone makes the part."
+      }
+    ]
+  },
+  "chip": {
+    "title": "Hardware engineering",
+    "source": "AMD engineers  /  Reported by OpenAI",
+    "start": 324.333333,
+    "stop": 342.583333,
+    "lines": [
+      {
+        "at": 324.75,
+        "end": 326.583333,
+        "speaker": "O",
+        "text": "What about the hardware underneath?"
+      },
+      {
+        "at": 326.916667,
+        "end": 333.416667,
+        "speaker": "Z",
+        "text": "Engineers at AMD tried Astra on hardware engineering work. One thing they called out was how it asked for missing information."
+      },
+      {
+        "at": 333.75,
+        "end": 337.916667,
+        "speaker": "O",
+        "text": "Like asking which chip we're targeting before optimizing anything?"
+      },
+      {
+        "at": 338.25,
+        "end": 342.25,
+        "speaker": "Z",
+        "text": "Exactly. That's an example of the kind of question that can save hours."
+      }
+    ]
+  },
+  "loop": {
+    "title": "Persistent mode",
+    "source": "OpenAI  /  Codex and Responses API",
+    "start": 342.583333,
+    "stop": 362.666667,
+    "lines": [
+      {
+        "at": 343.0,
+        "end": 346.75,
+        "speaker": "O",
+        "text": "Speaking of hours, how long can it keep working on one problem?"
+      },
+      {
+        "at": 347.083333,
+        "end": 353.5,
+        "speaker": "Z",
+        "text": "In persistent mode, Astra can spend hours on a single request. OpenAI says some runs can go beyond a day."
+      },
+      {
+        "at": 353.833333,
+        "end": 355.833333,
+        "speaker": "O",
+        "text": "What would it do with all that time?"
+      },
+      {
+        "at": 356.166667,
+        "end": 362.333333,
+        "speaker": "Z",
+        "text": "Take our imaginary shader bug. First, build a tiny test scene. Run both versions. Compare the images."
+      }
+    ]
+  },
+  "test": {
+    "title": "What counts as fixed?",
+    "source": "Worked example  /  Visual regression test",
+    "start": 362.666667,
+    "stop": 383.5,
+    "lines": [
+      {
+        "at": 363.083333,
+        "end": 365.333333,
+        "speaker": "O",
+        "text": "Flip the reflection and try again."
+      },
+      {
+        "at": 365.666667,
+        "end": 367.5,
+        "speaker": "Z",
+        "text": "Better. Now move the camera."
+      },
+      {
+        "at": 367.833333,
+        "end": 370.0,
+        "speaker": "O",
+        "text": "Oh. The reflection broke again."
+      },
+      {
+        "at": 370.333333,
+        "end": 376.166667,
+        "speaker": "Z",
+        "text": "Good catch. Add that camera angle to the tests. Fix the underlying calculation, then run both tests again."
+      },
+      {
+        "at": 376.5,
+        "end": 380.25,
+        "speaker": "O",
+        "text": "So the important part is giving it a way to tell when it's wrong."
+      },
+      {
+        "at": 380.583333,
+        "end": 383.166667,
+        "speaker": "Z",
+        "text": "Exactly. And you still review what it changed."
+      }
+    ]
+  },
+  "inspect": {
+    "title": "The unexpected walkthrough",
+    "source": "Ramp Inspect  /  Tester account published by OpenAI",
+    "start": 383.5,
+    "stop": 417.75,
+    "lines": [
+      {
+        "at": 383.916667,
+        "end": 388.166667,
+        "speaker": "O",
+        "text": "If I'm reviewing all those changes, can I at least get a replay?"
+      },
+      {
+        "at": 388.5,
+        "end": 394.416667,
+        "speaker": "Z",
+        "text": "Funny you ask. Ramp Inspect tasks can involve matching written specifications against photos and video."
+      },
+      {
+        "at": 394.75,
+        "end": 398.166667,
+        "speaker": "O",
+        "text": "Like checking whether those holes line up with the drawing?"
+      },
+      {
+        "at": 398.5,
+        "end": 406.75,
+        "speaker": "Z",
+        "text": "That's our example. Here's the surprise. A tester reported that 6.3 Astra made a short video explaining its solution, step by step."
+      },
+      {
+        "at": 407.083333,
+        "end": 409.083333,
+        "speaker": "O",
+        "text": "What was the prompt for the video?"
+      },
+      {
+        "at": 409.416667,
+        "end": 413.583333,
+        "speaker": "Z",
+        "text": "There wasn't one. The tester says Astra made the walkthrough without being asked."
+      },
+      {
+        "at": 413.916667,
+        "end": 417.416667,
+        "speaker": "O",
+        "text": "I should probably start being nicer to my co-host."
+      }
+    ]
+  },
+  "score": {
+    "title": "Does extra time help?",
+    "source": "OpenAI internal evaluation  /  KernelGen 1P",
+    "start": 417.75,
+    "stop": 448.583333,
+    "lines": [
+      {
+        "at": 418.166667,
+        "end": 426.166667,
+        "speaker": "Z",
+        "text": "So how much does that extra time help? Here's one of OpenAI's tests. The task was to write fast, correct programs for specialized AI hardware."
+      },
+      {
+        "at": 426.5,
+        "end": 427.833333,
+        "speaker": "O",
+        "text": "How did Astra do?"
+      },
+      {
+        "at": 428.166667,
+        "end": 436.166667,
+        "speaker": "Z",
+        "text": "At max effort, it scored 60.8 percent. With persistent mode turned on, the score rose to 76.5 percent."
+      },
+      {
+        "at": 436.5,
+        "end": 442.166667,
+        "speaker": "O",
+        "text": "That's a gain of 15.7 percentage points. Would my project get the same boost?"
+      },
+      {
+        "at": 442.5,
+        "end": 448.25,
+        "speaker": "Z",
+        "text": "We can't tell from that test. Your code, your tools and your definition of success could be completely different."
+      }
+    ]
+  },
+  "access": {
+    "title": "Where to try it",
+    "source": "OpenAI  /  Launch availability",
+    "start": 448.583333,
+    "stop": 464.333333,
+    "lines": [
+      {
+        "at": 449.0,
+        "end": 456.5,
+        "speaker": "Z",
+        "text": "OpenAI announced Astra for ChatGPT, Codex and the API. Persistent mode was announced for Codex and the Responses API."
+      },
+      {
+        "at": 456.833333,
+        "end": 458.416667,
+        "speaker": "O",
+        "text": "So where would you start?"
+      },
+      {
+        "at": 458.75,
+        "end": 464.0,
+        "speaker": "Z",
+        "text": "Give it a small task you can check. Ask it to explain a clip, then replay the moment it points to."
+      }
+    ]
+  },
+  "outro": {
+    "title": "Made with help from GPT-6.3 Astra",
+    "source": "LEARN WITH OBSCURE",
+    "start": 464.333333,
+    "stop": 482.5,
+    "lines": [
+      {
+        "at": 464.75,
+        "end": 471.166667,
+        "speaker": "O",
+        "text": "I think I get it. A photo helps with the roof. A sound helps with the shot. A test helps with the code."
+      },
+      {
+        "at": 471.5,
+        "end": 475.333333,
+        "speaker": "Z",
+        "text": "And 6.3 Astra helped us make the very video you're watching."
+      },
+      {
+        "at": 475.666667,
+        "end": 477.416667,
+        "speaker": "O",
+        "text": "Including that replay?"
+      },
+      {
+        "at": 477.75,
+        "end": 480.583333,
+        "speaker": "Z",
+        "text": "Yep. And we need one more replay to settle something."
+      },
+      {
+        "at": 480.916667,
+        "end": 482.166667,
+        "speaker": "O",
+        "text": "Did Lefty win?"
+      }
+    ]
+  },
+  "finish": {
+    "title": "Photo finish",
+    "source": "Formula Drip  /  Our imaginary rematch",
+    "start": 482.5,
+    "stop": 496.583333,
+    "lines": [
+      {
+        "at": 482.916667,
+        "end": 487.666667,
+        "speaker": "Z",
+        "text": "Let's check the finish line. There's Lefty on the outside. And here comes a third drop!"
+      },
+      {
+        "at": 488.0,
+        "end": 490.416667,
+        "speaker": "O",
+        "text": "Wait. Zoom in. Why is that one yellow?"
+      },
+      {
+        "at": 490.75,
+        "end": 492.833333,
+        "speaker": "Z",
+        "text": "Obscure. That's your ramen broth."
+      },
+      {
+        "at": 493.166667,
+        "end": 494.833333,
+        "speaker": "O",
+        "text": "So I did deliver the soup."
+      },
+      {
+        "at": 495.166667,
+        "end": 496.25,
+        "speaker": "Z",
+        "text": "To the windshield."
+      }
+    ]
+  },
+  "bye": {
+    "title": "What would you build?",
+    "source": "LEARN WITH OBSCURE",
+    "start": 496.583333,
+    "stop": 507.25,
+    "lines": [
+      {
+        "at": 497.0,
+        "end": 501.5,
+        "speaker": "O",
+        "text": "What would you build with 6.3 Astra? Tell us in the comments."
+      },
+      {
+        "at": 501.833333,
+        "end": 504.25,
+        "speaker": "Z",
+        "text": "And if you ordered ramen, we're very sorry."
+      },
+      {
+        "at": 504.583333,
+        "end": 506.916667,
+        "speaker": "O",
+        "text": "See you next time on Learn With Obscure!"
+      }
+    ]
+  }
+}

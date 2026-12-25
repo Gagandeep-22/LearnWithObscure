@@ -1,0 +1,6 @@
+exports/
+__pycache__/
+*.wav
+*.mp4
+.env
+.env.*

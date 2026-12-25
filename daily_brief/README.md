@@ -80,3 +80,7 @@ publishing. Review the actual render at mobile size, especially the opening hook
 isometric room morph, robot path, shot wipes and end screen, including caption fit,
 voice timing, pronunciation, and platform UI overlays. The safe area is
 a conservative layout guide, not a guarantee for every YouTube client.
+
+## Astra showcase Shorts
+
+The [Astra Shorts editor](astra_shorts/README.md) creates five portrait clips from the completed GPT-6.3 Astra episode, with the 3D hosts, mobile captions and Zeno's narrated end card. It reuses the existing narration and records one cached outro for the whole set. See the linked instructions for rendering.
