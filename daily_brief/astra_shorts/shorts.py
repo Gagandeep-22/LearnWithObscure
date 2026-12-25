@@ -20,7 +20,7 @@ ROOT=Path(__file__).resolve().parent
 W,H=1080,1920
 FPS=12
 SAMPLE_RATE=48000
-CTA_TEXT="To learn more, watch the full video on our channel!"
+CTA_TEXT="Want to see what else people have created with GPT-6.3 Astra? Check out the full video on our YouTube channel!"
 INK='#24143f'; PURPLE='#7142b6'; LAV='#e5d8fa'; WHITE='#fffaff'
 X=49; CW=904; CX=X+CW//2
 STORIES=[
@@ -220,8 +220,9 @@ def card(level=0,t=0):
 
     out=BASE.copy();d=ImageDraw.Draw(out)
     txt(d,CX,202,'LEARN WITH OBSCURE',36,PURPLE,'mm')
-    txt(d,CX,347,'Curious what else',60,INK,'mm')
-    txt(d,CX,427,'6.3 Astra can do?',69,INK,'mm')
+    txt(d,CX,302,'See what else people',56,INK,'mm')
+    txt(d,CX,374,'have created with',56,INK,'mm')
+    txt(d,CX,453,'GPT-6.3 Astra',68,PURPLE,'mm')
     pill(d,(X+24,537,X+CW-24,1048),'#ebe0fa',48)
     o=cta_obscure()
     out.paste(o,(314-o.width//2,562),o)
@@ -230,7 +231,7 @@ def card(level=0,t=0):
     d=ImageDraw.Draw(out)
     pill(d,(635,981,835,1021),PURPLE,20)
     txt(d,735,1001,'Zeno Sensei',24,WHITE,'mm')
-    txt(d,CX,1126,'To learn more…',48,INK,'mm',kind='Manrope_700Bold')
+    txt(d,CX,1126,'Check out the full episode',44,INK,'mm',kind='Manrope_700Bold')
     pill(d,(X+14,1206,X+CW-14,1342),PURPLE,47)
     d.polygon([(X+52,1247),(X+52,1302),(X+96,1274)],fill=WHITE)
     txt(d,CX+25,1274,'WATCH THE FULL VIDEO',44,WHITE,'mm')
@@ -252,7 +253,7 @@ def make_outro(folder,project,use_gemini,wav_override=None):
         finally:os.chdir(cwd)
     else:
         from local_voice import flite, windows_voice
-        line=folder/'cta.txt';line.write_text(CTA_TEXT,encoding='utf8')
+        line=folder/'cta.txt';line.write_text(CTA_TEXT.replace('GPT-6.3 Astra','G P T six point three Astra'),encoding='utf8')
         if flite:
             sp.run(ff('-f','lavfi','-i',f'flite=textfile=cta.txt:voice=slt','-af','atempo=1.045',raw),cwd=folder,check=True)
         else:windows_voice('Z',line,raw)

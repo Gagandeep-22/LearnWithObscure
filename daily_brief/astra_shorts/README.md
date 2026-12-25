@@ -1,10 +1,10 @@
 # GPT-6.3 Astra Shorts | Learn With Obscure
 
-The five vertical edits reuse the illustrations, host animations, narration and sound from Astra Showcase v7. The output is 1080 x 1920 H.264/AAC at 24 fps. The original animation changes at 12 fps. Long spoken lines are broken into phrases using approximate timing based on their word counts. Each video ends with Zeno Sensei saying "To learn more, watch the full video on our channel!" Her mouth animates with the measured speech energy.
+The five vertical edits reuse the illustrations, host animations, narration and sound from Astra Showcase v7. The output is 1080 x 1920 H.264/AAC at 24 fps. The original animation changes at 12 fps. Long spoken lines are broken into phrases using approximate timing based on their word counts. Each video ends with Zeno Sensei saying "Want to see what else people have created with GPT-6.3 Astra? Check out the full video on our YouTube channel!" Her mouth animates with the measured speech energy.
 
 ## Render using your existing Gemini final video
 
-Open PowerShell in the LearnWithObscure repository root after pulling main. Ensure uv, FFmpeg and FFprobe are on PATH. If using the standalone ZIP, change into the extracted Astra_Shorts_V2 folder and use .\shorts.py in the commands below.
+Open PowerShell in the LearnWithObscure repository root after pulling main. Ensure uv, FFmpeg and FFprobe are on PATH. If using the standalone ZIP, change into the extracted Astra_Shorts_V3 folder and use .\shorts.py in the commands below.
 
 ```powershell
 uv run --env-file "C:\Users\gagan\Downloads\Astra_Opening_Source\environment\.env" daily_brief/astra_shorts/shorts.py --source "C:\Users\gagan\Downloads\Astra_Opening_Source\Astra_Showcase_Final.mp4"
